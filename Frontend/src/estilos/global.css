@@ -1,0 +1,87 @@
+html {
+  font-size: 17px;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #F7F7F7;
+  font-family: 'Montserrat', sans-serif;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+main {
+  flex: 1;
+  padding-bottom: 20px;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+}
+
+.p-grande { font-size: 1.6rem; }
+.strong-grande { font-size: 1.5rem; }
+
+ol li::marker {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.descripcion { color: #666; }
+
+/* BOTONES GENERALES */
+.boton-reging {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 2px solid #333;
+  background-color: rgba(255,255,255,0.8);
+  color: #333;
+  text-decoration: none;
+  border-radius: 5px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.boton-reging:hover {
+  background-color: rgba(51, 51, 51, 0.1);
+  color: #000;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #333;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 5px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 1000;
+  font-family: 'Montserrat', sans-serif;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.page-wrapper {
+  min-height: 57vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.btn-cantidad {
+  width: 40px;
+  height: 20px;
+  font-size: 17px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

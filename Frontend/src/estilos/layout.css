@@ -1,0 +1,30 @@
+@media (max-width: 768px) {
+  .site-header {
+    padding: 10px 20px;
+    gap: 15px;
+  }
+
+  .site-header .logo { width: 150px; }
+  .site-header .carrito-logo { width: 80px; }
+
+  .productos-grid .producto-card {
+    flex: 1 1 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ingreso {
+    flex-direction: column;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .login-container {
+    margin: 50px 10px;
+    padding: 20px;
+  }
+
+  .login-container h1 {
+    font-size: 1.8rem;
+  }
+}
