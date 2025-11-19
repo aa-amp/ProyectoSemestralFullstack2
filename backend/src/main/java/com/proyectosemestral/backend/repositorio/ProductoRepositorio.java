@@ -4,11 +4,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import com.proyectosemestral.backend.model.Producto;
-import com.proyectosemestral.backend.dto.ProductDTO;
+import com.proyectosemestral.backend.dto.ProductoDTO;
 
 public interface ProductoRepositorio extends JpaRepository<Producto, Long> {
 
-    @Query("SELECT new com.proyectosemestral.backend.dto.ProductDTO(p.id, p.nombre, p.descripcion, p.precio, p.img, c.nombre) " +
+    @Query("SELECT new com.proyectosemestral.backend.dto.ProductoDTO(p.id, p.nombre, p.descripcion, p.precio, p.img, c.nombre) " +
            "FROM Producto p LEFT JOIN p.categoria c")
-    List<ProductDTO> findAllWithCategoryName();
+    List<ProductoDTO> findAllWithCategoryName();
 }

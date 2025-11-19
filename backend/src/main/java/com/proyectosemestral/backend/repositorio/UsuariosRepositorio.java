@@ -5,5 +5,5 @@ import java.util.Optional;
 import com.proyectosemestral.backend.model.Usuarios;
 
 public interface UsuariosRepositorio extends JpaRepository<Usuarios, Long> {
-    Optional<Usuarios> findByEmail(String email);
+    Optional<Usuarios> findByCorreo(String correo);
 }

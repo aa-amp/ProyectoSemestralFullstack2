@@ -40,7 +40,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     @Value("${app.jwt.refresh-expiration-days:7}")
     private int refreshExpDays;
 
-    @Value("${app.frontend.redirect-url:http://localhost:3000/oauth2/callback}")
+    @Value("${app.frontend.redirect-url:http://localhost:5173/oauth2/callback}")
     private String frontendRedirectUrl;
 
     public OAuth2SuccessHandler(UserService userService, RefreshTokenService refreshTokenService) {
@@ -61,22 +61,20 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         OAuth2User oauthUser = (OAuth2User) principal;
         Map<String, Object> attrs = oauthUser.getAttributes();
 
-        String email = (String) attrs.get("email");
-        String name = (String) attrs.getOrDefault("name", attrs.getOrDefault("given_name", email));
-        if (email == null || email.isBlank()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Email not provided by OAuth2 provider");
+        String correo = (String) attrs.get("email");
+        String nombreCompleto = (String) attrs.getOrDefault("name", attrs.getOrDefault("given_name", correo));
+        if (correo == null || correo.isBlank()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Email no recibido desde OAuth2");
             return;
         }
 
-        // crea o actualiza usuario; devuelve la entidad Usuarios
-        Usuarios user = userService.createOrUpdateUserIfAbsent(email, name, "google");
+        Usuarios user = userService.createOrUpdateUserIfAbsent(correo, nombreCompleto);
 
-        // Generar access token usando JwtUtil (manejo seguro de excepciones)
         String accessToken;
         try {
-            accessToken = JwtUtil.generateToken(user.getEmail(), user.getRole(), jwtSecret, accessExpMinutes);
+            accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
         } catch (Exception e) {
-            log.error("Failed to generate access token", e);
+            log.error("Fallo la creacion del token", e);
             response.sendRedirect(frontendRedirectUrl + "?error=token_generation");
             return;
         }
@@ -93,15 +91,13 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
             return;
         }
 
-        // Poner refresh token en cookie httpOnly
         Cookie cookie = new Cookie("refreshToken", refreshToken);
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
-        cookie.setSecure(false); // en producción true y usar HTTPS
+        cookie.setSecure(false); 
         response.addCookie(cookie);
 
-        // Construir y loguear redirect con token (token URL-encoded)
         String encodedToken = URLEncoder.encode(accessToken, StandardCharsets.UTF_8);
         String redirect = frontendRedirectUrl;
         String separator = redirect.contains("?") ? "&" : "?";

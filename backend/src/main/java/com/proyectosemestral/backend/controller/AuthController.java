@@ -2,27 +2,27 @@ package com.proyectosemestral.backend.controller;
 
 import java.util.Optional;
 import java.util.Map;
-
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
 import com.proyectosemestral.backend.model.RefreshToken;
 import com.proyectosemestral.backend.model.Usuarios;
+import com.proyectosemestral.backend.repositorio.UsuariosRepositorio;
 import com.proyectosemestral.backend.service.RefreshTokenService;
 import com.proyectosemestral.backend.util.JwtUtil;
+import com.proyectosemestral.backend.dto.LoginDTO;
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
 
     private final RefreshTokenService refreshTokenService;
+    private final UsuariosRepositorio usuariosRepositorio;
 
     @Value("${app.jwt.secret}")
     private String jwtSecret;
@@ -33,8 +33,12 @@ public class AuthController {
     @Value("${app.jwt.refresh-expiration-days:7}")
     private int refreshExpDays;
 
-    public AuthController(RefreshTokenService refreshTokenService) {
+    public AuthController(
+        RefreshTokenService refreshTokenService,
+        UsuariosRepositorio usuariosRepositorio
+    ) {
         this.refreshTokenService = refreshTokenService;
+        this.usuariosRepositorio = usuariosRepositorio;
     }
 
     @PostMapping("/refresh")
@@ -62,10 +66,10 @@ public class AuthController {
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
-        cookie.setSecure(false);
+        cookie.setSecure(false); 
         response.addCookie(cookie);
 
-        String accessToken = JwtUtil.generateToken(user.getEmail(), user.getRole(), jwtSecret, accessExpMinutes);
+        String accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
 
         return ResponseEntity.ok(Map.of("accessToken", accessToken));
     }
@@ -89,10 +93,50 @@ public class AuthController {
     }
 
     @GetMapping("/userinfo")
-    public ResponseEntity<?> userInfo(@AuthenticationPrincipal OAuth2User principal) {
-        if (principal == null) {
-            return ResponseEntity.status(401).body("Unauthorized");
+    public ResponseEntity<?> userInfo(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
         }
-        return ResponseEntity.ok(principal.getAttributes());
+
+        String correo = authentication.getName();
+        Usuarios user = usuariosRepositorio.findByCorreo(correo).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
+        }
+
+        Map<String, Object> perfil = Map.of(
+    "correo", user.getCorreo(),
+    "nombreCompleto", user.getNombreCompleto(),
+    "rut", user.getRut() != null ? user.getRut() : "",
+    "rol", user.getRol()
+);
+
+        return ResponseEntity.ok(perfil);
     }
+
+    
+@PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody LoginDTO dto, HttpServletResponse response) {
+    Optional<Usuarios> maybe = usuariosRepositorio.findByCorreo(dto.getCorreo());
+    if (maybe.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario no encontrado");
+    }
+
+    Usuarios user = maybe.get();
+    if (user.getClave() == null || !user.getClave().equals(dto.getClave())) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Clave incorrecta");
+    }
+
+    String accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
+    String refreshToken = refreshTokenService.createRefreshTokenForUser(user, refreshExpDays);
+
+    Cookie cookie = new Cookie("refreshToken", refreshToken);
+    cookie.setHttpOnly(true);
+    cookie.setPath("/");
+    cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
+    cookie.setSecure(false); 
+    response.addCookie(cookie);
+
+    return ResponseEntity.ok(Map.of("accessToken", accessToken));
+}
 }

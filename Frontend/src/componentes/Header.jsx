@@ -26,6 +26,7 @@ export default function Header() {
           <li><Link to="/nosotros">Nosotros</Link></li>
           <li><Link to="/contacto">Contacto</Link></li>
           <li><Link to="/ayuda">Ayuda y preguntas frecuentes</Link></li>
+          <li><Link to = "/micuenta">Mi Cuenta</Link></li>
         </ul>
       </nav>
 

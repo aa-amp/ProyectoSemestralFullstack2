@@ -41,7 +41,8 @@ public class SecurityConfig {
                     "/v3/api-docs/**",
                     "/api-docs/**",
                     "/oauth2/**",
-                    "/auth/**"
+                    "/auth/**",
+                    "/api/categorias"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
@@ -67,6 +68,7 @@ public class SecurityConfig {
         cfg.addAllowedMethod("PUT");
         cfg.addAllowedMethod("DELETE");
         cfg.addAllowedMethod("OPTIONS");
+        cfg.addAllowedOriginPattern("*");
         cfg.setAllowCredentials(true);
         cfg.addExposedHeader("Authorization");
 

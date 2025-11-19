@@ -13,16 +13,15 @@ public class UserService {
         this.usuariosRepositorio = usuariosRepositorio;
     }
 
-    public Usuarios createOrUpdateUserIfAbsent(String email, String displayName, String provider) {
-        return usuariosRepositorio.findByEmail(email).map(u -> {
-            u.setDisplayName(displayName);
+    public Usuarios createOrUpdateUserIfAbsent(String correo, String nombreCompleto) {
+        return usuariosRepositorio.findByCorreo(correo).map(u -> {
+            u.setNombreCompleto(nombreCompleto);
             return usuariosRepositorio.save(u);
         }).orElseGet(() -> {
             Usuarios u = new Usuarios();
-            u.setEmail(email);
-            u.setDisplayName(displayName);
-            u.setProvider(provider);
-            u.setRole(adminEmail.equalsIgnoreCase(email) ? "ROLE_ADMIN" : "ROLE_USER");
+            u.setCorreo(correo);
+            u.setNombreCompleto(nombreCompleto);
+            u.setRol(adminEmail.equalsIgnoreCase(correo) ? "ROLE_ADMIN" : "ROLE_USER");
             return usuariosRepositorio.save(u);
         });
     }

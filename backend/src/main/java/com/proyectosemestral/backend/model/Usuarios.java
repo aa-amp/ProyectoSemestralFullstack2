@@ -6,61 +6,79 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "usuarios")
 public class Usuarios {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @Column(unique = true, nullable = false)
-    private String email;
-    private String displayName;
-    private String provider;
-    private String role = "ROLE_USER";
-    private LocalDateTime createdAt = LocalDateTime.now();
-    
+    private String correo;
+
+    private String nombreCompleto;
+
+    private String rut;
+
+    private String rol = "ROLE_USER";
+
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
+
+    @Column(name = "clave")
+    private String clave;
+
+    public String getClave() {
+        return clave;
+    }
+
+    public void setClave(String clave) {
+        this.clave = clave;
+    }
+
+
     public Long getId() {
-    return id;
-}
+        return id;
+    }
 
-public void setId(Long id) {
-    this.id = id;
-}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-public String getEmail() {
-    return email;
-}
+    public String getCorreo() {
+        return correo;
+    }
 
-public void setEmail(String email) {
-    this.email = email;
-}
+    public void setCorreo(String correo) {
+        this.correo = correo;
+    }
 
-public String getDisplayName() {
-    return displayName;
-}
+    public String getNombreCompleto() {
+        return nombreCompleto;
+    }
 
-public void setDisplayName(String displayName) {
-    this.displayName = displayName;
-}
+    public void setNombreCompleto(String nombreCompleto) {
+        this.nombreCompleto = nombreCompleto;
+    }
 
-public String getProvider() {
-    return provider;
-}
+    public String getRut() {
+        return rut;
+    }
 
-public void setProvider(String provider) {
-    this.provider = provider;
-}
+    public void setRut(String rut) {
+        this.rut = rut;
+    }
 
-public String getRole() {
-    return role;
-}
+    public String getRol() {
+        return rol;
+    }
 
-public void setRole(String role) {
-    this.role = role;
-}
+    public void setRol(String rol) {
+        this.rol = rol;
+    }
 
-public LocalDateTime getCreatedAt() {
-    return createdAt;
-}
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
 
-public void setCreatedAt(LocalDateTime createdAt) {
-    this.createdAt = createdAt;
-}
-
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
 }

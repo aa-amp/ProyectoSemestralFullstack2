@@ -3,8 +3,9 @@ package com.proyectosemestral.backend.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
-import com.proyectosemestral.backend.dto.ProductDTO;
+import com.proyectosemestral.backend.dto.ProductoDTO;
 import com.proyectosemestral.backend.model.Producto;
+import com.proyectosemestral.backend.model.Categoria;
 import com.proyectosemestral.backend.repositorio.ProductoRepositorio;
 import com.proyectosemestral.backend.repositorio.CategoriaRepositorio;
 
@@ -19,16 +20,22 @@ public class ProductoController {
     private CategoriaRepositorio categoriaRepositorio;
 
     @GetMapping
-    public List<ProductDTO> listar() {
+    public List<ProductoDTO> listar() {
         return productoRepositorio.findAllWithCategoryName();
     }
 
     @PostMapping
-    public Producto crear(@RequestBody Producto producto) {
-        if (producto.getCategoria() != null && producto.getCategoria().getId() != null) {
-            var categoria = categoriaRepositorio.findById(producto.getCategoria().getId()).orElse(null);
-            producto.setCategoria(categoria);
-        }
+    public Producto crear(@RequestBody ProductoDTO dto) {
+        Categoria categoria = categoriaRepositorio.findById(dto.getCategoriaId())
+            .orElseThrow(() -> new RuntimeException("Categoría no encontrada: " + dto.getCategoriaId()));
+
+        Producto producto = new Producto();
+        producto.setNombre(dto.getNombre());
+        producto.setDescripcion(dto.getDescripcion());
+        producto.setPrecio(dto.getPrecio());
+        producto.setImg(dto.getImg());
+        producto.setCategoria(categoria);
+
         return productoRepositorio.save(producto);
     }
 

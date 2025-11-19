@@ -19,7 +19,7 @@ public class Producto {
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
-    // getters y setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

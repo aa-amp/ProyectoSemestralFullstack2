@@ -53,7 +53,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
             } catch (Exception ex) {
-                // Log the error for debugging
                 System.err.println("Invalid JWT: " + ex.getMessage());
                 SecurityContextHolder.clearContext();
             }

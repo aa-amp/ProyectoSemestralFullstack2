@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLogin } from "../contexto/LoginContexto";
 import { useNavigate } from "react-router-dom";
-import "../estilos/styles.css";
+import "../estilos/botongoogle.css";
 
 export default function Login() {
   const { procesarLogin } = useLogin();
@@ -44,6 +44,21 @@ export default function Login() {
           <input type="submit" value="Ingresar" />
         </form>
 
+        <button
+          type="button"
+          onClick={() => {
+            window.location.href = "http://localhost:8080/oauth2/authorization/google";
+          }}
+          className="google-login-button"
+        >
+          <img
+            src="https://developers.google.com/identity/images/g-logo.png"
+            alt="Google logo"
+            style={{ width: 20, marginRight: 8 }}
+          />
+          Ingresar con Google
+        </button>
+
         {errores.length > 0 && (
           <div id="errorLogin">
             {errores.map((err, i) => (
@@ -58,18 +73,6 @@ export default function Login() {
           </a>
         </p>
       </div>
-      <div style={{ marginTop: 16 }}>
-  <button
-    type="button"
-    onClick={() => {
-      window.location.href = 'http://localhost:8080/oauth2/authorization/google';
-    }}
-    className="boton-reging"
-  >
-    Ingresar con Google
-  </button>
-</div>
-
     </div>
   );
 }

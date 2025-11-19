@@ -1,23 +1,46 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "../estilos/styles.css";
+import { authFetch } from "../utils/authFetch";
 
 export default function MiCuenta() {
+  const [perfil, setPerfil] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    authFetch("http://localhost:8080/auth/userinfo")
+      .then((res) => {
+        if (!res.ok) throw new Error("No autorizado");
+        return res.json();
+      })
+      .then((data) => setPerfil(data))
+      .catch((err) => {
+        console.error("Error al obtener perfil:", err);
+        navigate("/login?error=auth", { replace: true });
+      });
+  }, [navigate]);
+
+  if (!perfil) {
+    return (
+      <div className="page-wrapper">
+        <main className="mi-cuenta-container">
+          <h1>Cargando perfil...</h1>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="page-wrapper">
-
       <main className="mi-cuenta-container">
         <h1>Mi Cuenta Personal</h1>
+        <p><strong>Nombre:</strong> {perfil.nombreCompleto || "Sin nombre"}</p>
+        <p><strong>Correo:</strong> {perfil.correo || "Sin correo"}</p>
+        <p><strong>RUT:</strong> {perfil.rut || "No registrado"}</p>
+        <p><strong>Rol:</strong> {perfil.rol || "Sin rol"}</p>
+
         <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi sit amet
-          lacus aliquet, dapibus nibh auctor, posuere tellus. Maecenas id condimentum
-          est. Duis vel ligula tincidunt, mollis eros quis, sagittis est. Vestibulum
-          pharetra pretium congue. Vivamus ac ante posuere, vehicula orci sed, ornare
-          lectus. Nulla vel arcu scelerisque, volutpat justo a, volutpat metus.
-          Praesent ac tellus interdum lacus interdum pulvinar quis semper ipsum.
-        </p>
-        <p>
-          Sed posuere nibh lorem, quis feugiat ex tristique eu. Vestibulum in nunc dolor.
+          Información sobre su cuenta.
         </p>
 
         <Link to="/" className="boton-reging">
