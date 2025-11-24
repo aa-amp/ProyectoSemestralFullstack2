@@ -2,23 +2,36 @@ package com.proyectosemestral.backend.controller;
 
 import java.util.Optional;
 import java.util.Map;
+
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import com.proyectosemestral.backend.model.RefreshToken;
 import com.proyectosemestral.backend.model.Usuarios;
 import com.proyectosemestral.backend.repositorio.UsuariosRepositorio;
 import com.proyectosemestral.backend.service.RefreshTokenService;
 import com.proyectosemestral.backend.util.JwtUtil;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.proyectosemestral.backend.dto.LoginDTO;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Autenticación (JWT/OAuth2)", description = "Manejo de tokens de acceso y refresco")
 public class AuthController {
 
     private final RefreshTokenService refreshTokenService;
@@ -40,6 +53,12 @@ public class AuthController {
         this.refreshTokenService = refreshTokenService;
         this.usuariosRepositorio = usuariosRepositorio;
     }
+
+    @Operation(summary = "Refrescar token de acceso", description = "Utiliza el token de refresco (en cookie) para obtener un nuevo Access Token y un nuevo Refresh Token.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Access Token refrescado exitosamente"),
+        @ApiResponse(responseCode = "401", description = "Token de refresco inválido o ausente")
+    })
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse response) {
@@ -74,6 +93,11 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("accessToken", accessToken));
     }
 
+    @Operation(summary = "Cerrar sesión", description = "Revoca el token de refresco y elimina la cookie.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Sesión cerrada exitosamente")
+    })
+
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
         Cookie[] cookies = request.getCookies();
@@ -91,6 +115,13 @@ public class AuthController {
         }
         return ResponseEntity.ok(Map.of("status", "logged_out"));
     }
+
+    @Operation(summary = "Obtener información del usuario autenticado", description = "Requiere autenticación JWT. Devuelve los atributos del usuario OAuth2.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Información de usuario obtenida"),
+        @ApiResponse(responseCode = "401", description = "No autorizado o token JWT inválido")
+    })
+    @SecurityRequirement(name = "BearerAuth")
 
     @GetMapping("/userinfo")
     public ResponseEntity<?> userInfo(Authentication authentication) {
@@ -114,7 +145,17 @@ public class AuthController {
         return ResponseEntity.ok(perfil);
     }
 
-    
+    @Operation(summary = "Inicio de sesión con credenciales (usuario/clave)", description = "Genera un Access Token JWT y establece un Refresh Token en una cookie si las credenciales son válidas.")
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Login exitoso. Devuelve el Access Token.",
+            content = @Content(mediaType = "application/json", 
+            schema = @Schema(example = "{\"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5c...\"}"))
+        ),
+        @ApiResponse(responseCode = "401", description = "No autorizado: Correo o clave incorrectos", content = @Content(schema = @Schema(example = "Clave incorrecta")))
+    })
+
 @PostMapping("/login")
 public ResponseEntity<?> login(@RequestBody LoginDTO dto, HttpServletResponse response) {
     Optional<Usuarios> maybe = usuariosRepositorio.findByCorreo(dto.getCorreo());
