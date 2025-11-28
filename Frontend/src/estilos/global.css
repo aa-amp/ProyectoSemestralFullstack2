@@ -85,3 +85,13 @@ html, body {
   align-items: center;
   justify-content: center;
 }
+
+.btn-eliminar {
+  width: 80px;
+  height: 20px;
+  font-size: 17px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

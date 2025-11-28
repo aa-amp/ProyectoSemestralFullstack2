@@ -42,7 +42,9 @@ public class SecurityConfig {
                     "/api-docs/**",
                     "/oauth2/**",
                     "/auth/**",
-                    "/api/categorias"
+                    "/api/categorias",
+                    "/api/productos/**",
+                    "/api/carrito/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

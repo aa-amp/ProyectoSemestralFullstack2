@@ -1,5 +1,56 @@
 package com.proyectosemestral.backend.controller;
 
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import com.proyectosemestral.backend.service.CarritoService;
+import com.proyectosemestral.backend.dto.AgregarAlCarritoRequest;
+import com.proyectosemestral.backend.dto.CarritoResponse;
+
+@RestController
+@RequestMapping("/api/carrito")
+public class CarritoController {
+
+    private final CarritoService carritoService;
+
+    public CarritoController(CarritoService carritoService) {
+        this.carritoService = carritoService;
+    }
+
+    @PostMapping("/agregar")
+    public CarritoResponse agregar(@RequestBody AgregarAlCarritoRequest req) {
+        return carritoService.agregarAlCarrito(req);
+    }
+
+    @GetMapping
+    public CarritoResponse obtener(@RequestParam String usuarioEmail) {
+        return carritoService.obtenerCarrito(usuarioEmail);
+    }
+
+    @PostMapping("/checkout")
+    public ResponseEntity<?> checkout(@RequestBody java.util.Map<String,String> body) {
+        String usuarioEmail = body.get("usuarioEmail");
+        if (usuarioEmail == null) return ResponseEntity.badRequest().body(java.util.Map.of("error","usuarioEmail requerido"));
+        return ResponseEntity.ok(carritoService.checkout(usuarioEmail));
+    }
+
+    @DeleteMapping("/{carritoId}")
+    public CarritoResponse eliminarItem(@PathVariable Long carritoId, @RequestParam String usuarioEmail) {
+        return carritoService.eliminarItem(carritoId, usuarioEmail);
+    }
+
+    @PostMapping("/decrementar")
+    public CarritoResponse decrementarItem(@RequestBody java.util.Map<String,String> body) {
+        Long carritoId = Long.valueOf(body.get("carritoId"));
+        String usuarioEmail = body.get("usuarioEmail");
+        return carritoService.decrementarItem(carritoId, usuarioEmail);
+    }
+}
+
+
+
+
+/*package com.proyectosemestral.backend.controller;
+
 import com.proyectosemestral.backend.model.Carrito;
 import com.proyectosemestral.backend.repositorio.CarritoRepository;
 
@@ -73,4 +124,4 @@ public class CarritoController {
     public void eliminar(@PathVariable Long id) {
         repo.deleteById(id);
     }
-}
+}*/

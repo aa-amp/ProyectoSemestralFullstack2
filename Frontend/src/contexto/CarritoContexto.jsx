@@ -1,44 +1,152 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useCallback, useState } from "react";
+import axios from "axios";
 
 const CarritoContexto = createContext();
 
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const normalizeItemFromServer = (it) => {
+  const productoId = it.productoId ?? it.producto?.id ?? null;
+  const productoCarritoId = it.id ?? it.productoCarritoId ?? it.carritoId ?? null;
+  const rawImg = it.img ?? it.image ?? it.producto?.img ?? it.producto?.image ?? "";
+  const img = rawImg
+    ? (rawImg.startsWith("http://") || rawImg.startsWith("https://") ? rawImg : `${API_BASE}${rawImg.startsWith("/") ? rawImg : `/${rawImg}`}`)
+    : "";
+  const nombre = it.nombre ?? it.title ?? it.producto?.nombre ?? "";
+  const descripcion = it.descripcion ?? it.desc ?? it.producto?.descripcion ?? "";
+  const precio = typeof it.precio === "number" ? it.precio : (parseInt(it.precio ?? it.price ?? 0, 10) || 0);
+  const cantidad = it.cantidad ?? it.qty ?? it.producto?.cantidad ?? 1;
+  return {
+    id: productoId,
+    productoCarritoId,
+    img,
+    nombre,
+    descripcion,
+    precio,
+    cantidad
+  };
+};
+
 export function CarritoProvider({ children }) {
   const [carrito, setCarrito] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const agregarProducto = (producto) => {
-    setCarrito((prevCarrito) => {
-      const existente = prevCarrito.find(p => p.id === producto.id);
+  const syncFromServer = useCallback(async (usuarioEmail) => {
+    if (!usuarioEmail) return;
+    setLoading(true);
+    try {
+      const resp = await axios.get(`${API_BASE}/api/carrito`, {
+        params: { usuarioEmail },
+        headers: getAuthHeaders()
+      });
+      const items = (resp.data.items || []).map(normalizeItemFromServer);
+      setCarrito(items);
+    } catch (e) {
+      console.error("Error sincronizando carrito:", e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const agregarProducto = async (producto) => {
+    const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
+    setCarrito(prev => {
+      const existente = prev.find(p => p.id === producto.id);
       if (existente) {
-        return prevCarrito.map(p =>
-          p.id === producto.id
-            ? { ...p, cantidad: p.cantidad + 1 }
-            : p
-        );
+        return prev.map(p => p.id === producto.id ? { ...p, cantidad: (p.cantidad || 1) + (producto.cantidad || 1) } : p);
       } else {
-        return [...prevCarrito, { ...producto, cantidad: 1 }];
+        const localItem = {
+          id: producto.id,
+          productoCarritoId: producto.productoCarritoId ?? null,
+          img: producto.img ?? "",
+          nombre: producto.nombre ?? producto.title ?? "",
+          descripcion: producto.descripcion ?? producto.desc ?? "",
+          precio: typeof producto.precio === "number" ? producto.precio : (parseInt(producto.precio ?? producto.price ?? 0, 10) || 0),
+          cantidad: producto.cantidad || 1
+        };
+        return [...prev, localItem];
       }
     });
+
+    try {
+      const body = {
+        productoId: producto.id,
+        cantidad: producto.cantidad || 1,
+        usuarioEmail
+      };
+      const resp = await axios.post(`${API_BASE}/api/carrito/agregar`, body, { headers: getAuthHeaders() });
+      const items = (resp.data.items || []).map(normalizeItemFromServer);
+      setCarrito(items);
+    } catch (e) {
+      console.error("Error agregando producto en backend, manteniendo estado local:", e);
+    }
   };
 
-  const eliminarProducto = (id) => {
-    setCarrito((prevCarrito) =>
-      prevCarrito
-        .map(p =>
-          p.id === id ? { ...p, cantidad: p.cantidad - 1 } : p
-        )
-        .filter(p => p.cantidad > 0)
+  const eliminarProducto = async (identifier) => {
+    if (!identifier) return;
+    const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
+
+    setCarrito(prev =>
+      prev
+        .map(p => {
+          if (p.productoCarritoId === identifier || p.id === identifier) {
+            return { ...p, cantidad: Math.max(0, (p.cantidad || 1) - 1) };
+          }
+          return p;
+        })
+        .filter(p => (p.cantidad || 0) > 0)
     );
+
+    try {
+      await axios.post(`${API_BASE}/api/carrito/decrementar`, { carritoId: identifier, usuarioEmail }, { headers: getAuthHeaders() });
+      await syncFromServer(usuarioEmail);
+    } catch (e) {
+      console.error("Error al decrementar item en backend:", e);
+      try { await syncFromServer(usuarioEmail); } catch (_) {}
+    }
   };
 
-  const eliminarTodoProducto = (id) => {
-    setCarrito((prevCarrito) => prevCarrito.filter(p => p.id !== id));
+  const eliminarTodoProducto = async (identifier) => {
+    if (!identifier) return;
+    const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
+
+    setCarrito(prev => prev.filter(p => p.productoCarritoId !== identifier && p.id !== identifier));
+
+    try {
+      await axios.delete(`${API_BASE}/api/carrito/${identifier}`, { params: { usuarioEmail }, headers: getAuthHeaders() });
+      await syncFromServer(usuarioEmail);
+    } catch (e) {
+      console.error("Error al eliminar item en backend:", e);
+      try { await syncFromServer(usuarioEmail); } catch (_) {}
+    }
   };
 
-  const vaciarCarrito = () => setCarrito([]);
+  const vaciarCarrito = async () => {
+    const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
+    setCarrito([]);
+    try {
+      await axios.post(`${API_BASE}/api/carrito/checkout`, { usuarioEmail }, { headers: getAuthHeaders() });
+    } catch (e) {
+      console.error("Error al vaciar carrito en backend:", e);
+    }
+  };
 
   return (
     <CarritoContexto.Provider
-      value={{ carrito, agregarProducto, eliminarProducto, eliminarTodoProducto, vaciarCarrito }}
+      value={{
+        carrito,
+        agregarProducto,
+        eliminarProducto,
+        eliminarTodoProducto,
+        vaciarCarrito,
+        syncFromServer,
+        loading
+      }}
     >
       {children}
     </CarritoContexto.Provider>
