@@ -36,17 +36,19 @@ public class ProductoController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Producto> crear(@RequestBody CrearProductoRequest req) {
+    public ResponseEntity<ProductoDTO> crear(@RequestBody CrearProductoRequest req) {
         Producto p = productoService.crearProducto(req);
-        return ResponseEntity.created(URI.create("/api/productos/" + p.getId())).body(p);
+        ProductoDTO dto = productoService.obtenerPorId(p.getId());
+        return ResponseEntity.created(URI.create("/api/productos/" + p.getId())).body(dto);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Producto> actualizar(@PathVariable Long id, @RequestBody CrearProductoRequest req) {
+    public ResponseEntity<ProductoDTO> actualizar(@PathVariable Long id, @RequestBody CrearProductoRequest req) {
         Producto actualizado = productoService.actualizarProducto(id, req);
         if (actualizado == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(actualizado);
+        ProductoDTO dto = productoService.obtenerPorId(actualizado.getId());
+        return ResponseEntity.ok(dto);
     }
 
     @DeleteMapping("/{id}")

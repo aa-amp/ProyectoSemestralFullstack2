@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.proyectosemestral.backend.model.RefreshToken;
 import com.proyectosemestral.backend.model.Usuarios;
@@ -35,6 +36,7 @@ public class AuthController {
 
     private final RefreshTokenService refreshTokenService;
     private final UsuariosRepositorio usuariosRepositorio;
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${app.jwt.secret}")
     private String jwtSecret;
@@ -47,10 +49,12 @@ public class AuthController {
 
     public AuthController(
         RefreshTokenService refreshTokenService,
-        UsuariosRepositorio usuariosRepositorio
+        UsuariosRepositorio usuariosRepositorio,
+        PasswordEncoder passwordEncoder
     ) {
         this.refreshTokenService = refreshTokenService;
         this.usuariosRepositorio = usuariosRepositorio;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Operation(summary = "Refrescar token de acceso", description = "Utiliza el token de refresco (en cookie) para obtener un nuevo Access Token y un nuevo Refresh Token.")
@@ -83,7 +87,7 @@ public class AuthController {
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
-        cookie.setSecure(false); 
+        cookie.setSecure(false);
         response.addCookie(cookie);
 
         String accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
@@ -159,7 +163,28 @@ public class AuthController {
         }
 
         Usuarios user = maybe.get();
-        if (user.getClave() == null || !user.getClave().equals(dto.getClave())) {
+        String almacenada = user.getClave();
+        boolean coincide = false;
+
+        if (almacenada != null) {
+            if (passwordEncoder.matches(dto.getClave(), almacenada)) {
+                coincide = true;
+            } else {
+                try {
+                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+                    byte[] digest = md.digest(dto.getClave().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    String sha1 = java.util.HexFormat.of().formatHex(digest);
+                    if (sha1.equalsIgnoreCase(almacenada)) {
+                        coincide = true;
+                        user.setClave(passwordEncoder.encode(dto.getClave()));
+                        usuariosRepositorio.save(user);
+                    }
+                } catch (Exception e) {
+                }
+            }
+        }
+
+        if (!coincide) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Clave incorrecta");
         }
 
@@ -170,7 +195,7 @@ public class AuthController {
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
-        cookie.setSecure(false); 
+        cookie.setSecure(false);
         response.addCookie(cookie);
 
         return ResponseEntity.ok(Map.of("accessToken", accessToken));

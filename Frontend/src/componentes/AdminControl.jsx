@@ -6,12 +6,24 @@ import ProductoLista from "./ProductoLista";
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
 export default function AdminControl() {
-  const { productos, setProductos, loading, mensaje, fetchProductos, fetchProductoById, crearProducto, actualizarProducto, eliminarProducto } = useProductoUser();
+  const {
+    productos,
+    setProductos,
+    loading,
+    mensaje,
+    fetchProductos,
+    fetchProductoById,
+    crearProducto,
+    actualizarProducto,
+    eliminarProducto
+  } = useProductoUser();
+
   const [form, setForm] = useState({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
   const [editingId, setEditingId] = useState(null);
   const [showProducts, setShowProducts] = useState(false);
   const [buscarId, setBuscarId] = useState("");
   const [categorias, setCategorias] = useState([]);
+  const [localMensaje, setLocalMensaje] = useState("");
 
   useEffect(() => {
     fetchCategorias();
@@ -34,43 +46,56 @@ export default function AdminControl() {
   }
 
   async function handleFetchProductos() {
-    await fetchProductos();
-    setShowProducts(true);
+    setLocalMensaje("");
+    try {
+      await fetchProductos();
+      setShowProducts(true);
+    } catch (err) {
+      console.error(err);
+      setLocalMensaje(err.message || "Error cargando productos");
+    }
   }
 
   async function handleBuscarPorId(e) {
     e?.preventDefault();
+    setLocalMensaje("");
     if (!buscarId) return;
-    const p = await fetchProductoById(buscarId);
-    if (p) {
-      const dto = {
-        id: p.id,
-        nombre: p.nombre,
-        descripcion: p.descripcion,
-        precio: p.precio,
-        img: p.img,
-        categoriaId: p.categoriaId ?? (p.categoria ? p.categoria.id : ""),
-        categoriaNombre: p.categoriaNombre ?? (p.categoria ? p.categoria.nombre : "")
-      };
-      setForm({
-        id: dto.id,
-        nombre: dto.nombre || "",
-        descripcion: dto.descripcion || "",
-        precio: String(dto.precio ?? ""),
-        img: dto.img || "",
-        categoriaId: dto.categoriaId || ""
-      });
-      setEditingId(dto.id);
-      setShowProducts(true);
-    } else {
-      setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
-      setEditingId(null);
-      setShowProducts(true);
+    try {
+      const p = await fetchProductoById(buscarId);
+      if (p) {
+        const dto = {
+          id: p.id,
+          nombre: p.nombre,
+          descripcion: p.descripcion,
+          precio: p.precio,
+          img: p.img,
+          categoriaId: p.categoriaId ?? (p.categoria ? p.categoria.id : ""),
+          categoriaNombre: p.categoriaNombre ?? (p.categoria ? p.categoria.nombre : "")
+        };
+        setForm({
+          id: dto.id,
+          nombre: dto.nombre || "",
+          descripcion: dto.descripcion || "",
+          precio: String(dto.precio ?? ""),
+          img: dto.img || "",
+          categoriaId: dto.categoriaId || ""
+        });
+        setEditingId(dto.id);
+        setShowProducts(true);
+      } else {
+        setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
+        setEditingId(null);
+        setShowProducts(true);
+      }
+    } catch (err) {
+      console.error(err);
+      setLocalMensaje(err.message || "Error buscando producto");
     }
   }
 
   async function onSubmit(e) {
     e.preventDefault();
+    setLocalMensaje("");
     const body = {
       nombre: form.nombre,
       descripcion: form.descripcion,
@@ -88,7 +113,10 @@ export default function AdminControl() {
       setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
       await fetchProductos();
       setShowProducts(true);
-    } catch (err) {}
+    } catch (err) {
+      console.error(err);
+      setLocalMensaje(err.message || "Error guardando producto");
+    }
   }
 
   function startEdit(p) {
@@ -105,9 +133,15 @@ export default function AdminControl() {
 
   async function onDelete(id) {
     if (!confirm("¿Eliminar este producto?")) return;
-    await eliminarProducto(id);
-    await fetchProductos();
-    setShowProducts(true);
+    setLocalMensaje("");
+    try {
+      await eliminarProducto(id);
+      await fetchProductos();
+      setShowProducts(true);
+    } catch (err) {
+      console.error(err);
+      setLocalMensaje(err.message || "Error eliminando producto");
+    }
   }
 
   return (
@@ -130,10 +164,20 @@ export default function AdminControl() {
 
       <div className="admin-form-wrapper">
         <h4>{editingId ? "Editar producto" : "Crear producto"}</h4>
-        <ProductoFormulario form={form} categorias={categorias} onChange={onChange} onSubmit={onSubmit} onCancel={() => { setEditingId(null); setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" }); }} editing={!!editingId} />
+        <ProductoFormulario
+          form={form}
+          categorias={categorias}
+          onChange={onChange}
+          onSubmit={onSubmit}
+          onCancel={() => { setEditingId(null); setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" }); }}
+          editing={!!editingId}
+        />
       </div>
 
-      <div className="admin-messages">{mensaje && <div className="mensaje">{mensaje}</div>}</div>
+      <div className="admin-messages">
+        {localMensaje && <div className="mensaje">{localMensaje}</div>}
+        {!localMensaje && mensaje && <div className="mensaje">{mensaje}</div>}
+      </div>
 
       {showProducts && (
         <div className="admin-products-list">

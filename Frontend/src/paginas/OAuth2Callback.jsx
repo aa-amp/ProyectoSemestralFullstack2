@@ -7,7 +7,7 @@ export default function OAuth2Callback() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
+    const tokenParam = params.get("token");
     const error = params.get("error");
 
     if (error) {
@@ -15,12 +15,20 @@ export default function OAuth2Callback() {
       return;
     }
 
-    if (!token) {
+    if (!tokenParam) {
       navigate("/login?error=no_token", { replace: true });
       return;
     }
 
-    if (token.split(".").length !== 3) {
+    let token;
+    try {
+      token = decodeURIComponent(tokenParam);
+    } catch (e) {
+      navigate("/login?error=invalid_token", { replace: true });
+      return;
+    }
+
+    if (typeof token !== "string" || token.split(".").length !== 3) {
       navigate("/login?error=invalid_token", { replace: true });
       return;
     }
@@ -29,26 +37,24 @@ export default function OAuth2Callback() {
 
     window.history.replaceState({}, document.title, window.location.pathname);
 
-    fetch("http://localhost:8080/auth/userinfo", {
+    fetch("http://localhost:8080/api/auth/userinfo", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`,
       },
-      credentials: "include" 
+      credentials: "include"
     })
       .then((r) => {
         if (!r.ok) {
-          console.error("Userinfo response status:", r.status, r.statusText);
           throw new Error("Failed to fetch profile");
         }
         return r.json();
       })
-      .then((profile) => {
+      .then(() => {
         navigate("/micuenta", { replace: true });
       })
-      .catch((err) => {
-        console.error("Error fetching profile:", err);
+      .catch(() => {
         removeAccessToken();
         navigate("/login?error=profile", { replace: true });
       });

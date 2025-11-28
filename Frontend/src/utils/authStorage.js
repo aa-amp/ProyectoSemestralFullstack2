@@ -14,9 +14,9 @@ export function removeAccessToken() {
 
 export async function renewAccessToken() {
   try {
-    const res = await fetch("http://localhost:8080/auth/refresh", {
+    const res = await fetch("http://localhost:8080/api/auth/refresh", {
       method: "POST",
-      credentials: "include", 
+      credentials: "include"
     });
 
     if (!res.ok) throw new Error("No se pudo renovar el token");

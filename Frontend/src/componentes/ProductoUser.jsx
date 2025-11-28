@@ -1,4 +1,3 @@
-// Frontend/src/componentes/ProductoUser.jsx
 import { useState, useCallback } from "react";
 import { authFetch } from "../utils/authFetch";
 
