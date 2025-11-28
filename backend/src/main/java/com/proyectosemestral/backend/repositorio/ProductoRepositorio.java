@@ -8,7 +8,7 @@ import com.proyectosemestral.backend.dto.ProductoDTO;
 
 public interface ProductoRepositorio extends JpaRepository<Producto, Long> {
 
-    @Query("SELECT new com.proyectosemestral.backend.dto.ProductoDTO(p.id, p.nombre, p.descripcion, p.precio, p.img, c.nombre) " +
+    @Query("SELECT new com.proyectosemestral.backend.dto.ProductoDTO(p.id, p.nombre, p.descripcion, p.precio, p.img, c.id, c.nombre) " +
            "FROM Producto p LEFT JOIN p.categoria c")
     List<ProductoDTO> findAllWithCategoryName();
 }

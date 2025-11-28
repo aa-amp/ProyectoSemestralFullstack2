@@ -18,6 +18,7 @@ import com.proyectosemestral.backend.model.Usuarios;
 import com.proyectosemestral.backend.repositorio.UsuariosRepositorio;
 import com.proyectosemestral.backend.service.RefreshTokenService;
 import com.proyectosemestral.backend.util.JwtUtil;
+import com.proyectosemestral.backend.dto.LoginDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,10 +28,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.proyectosemestral.backend.dto.LoginDTO;
-
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @Tag(name = "Autenticación (JWT/OAuth2)", description = "Manejo de tokens de acceso y refresco")
 public class AuthController {
 
@@ -59,7 +58,6 @@ public class AuthController {
         @ApiResponse(responseCode = "200", description = "Access Token refrescado exitosamente"),
         @ApiResponse(responseCode = "401", description = "Token de refresco inválido o ausente")
     })
-
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request, HttpServletResponse response) {
         Cookie[] cookies = request.getCookies();
@@ -97,7 +95,6 @@ public class AuthController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Sesión cerrada exitosamente")
     })
-
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
         Cookie[] cookies = request.getCookies();
@@ -122,7 +119,6 @@ public class AuthController {
         @ApiResponse(responseCode = "401", description = "No autorizado o token JWT inválido")
     })
     @SecurityRequirement(name = "BearerAuth")
-
     @GetMapping("/userinfo")
     public ResponseEntity<?> userInfo(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -136,11 +132,11 @@ public class AuthController {
         }
 
         Map<String, Object> perfil = Map.of(
-    "correo", user.getCorreo(),
-    "nombreCompleto", user.getNombreCompleto(),
-    "rut", user.getRut() != null ? user.getRut() : "",
-    "rol", user.getRol()
-);
+            "correo", user.getCorreo(),
+            "nombreCompleto", user.getNombreCompleto(),
+            "rut", user.getRut() != null ? user.getRut() : "",
+            "rol", user.getRol()
+        );
 
         return ResponseEntity.ok(perfil);
     }
@@ -148,36 +144,35 @@ public class AuthController {
     @Operation(summary = "Inicio de sesión con credenciales (usuario/clave)", description = "Genera un Access Token JWT y establece un Refresh Token en una cookie si las credenciales son válidas.")
     @ApiResponses(value = {
         @ApiResponse(
-            responseCode = "200", 
+            responseCode = "200",
             description = "Login exitoso. Devuelve el Access Token.",
-            content = @Content(mediaType = "application/json", 
+            content = @Content(mediaType = "application/json",
             schema = @Schema(example = "{\"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5c...\"}"))
         ),
         @ApiResponse(responseCode = "401", description = "No autorizado: Correo o clave incorrectos", content = @Content(schema = @Schema(example = "Clave incorrecta")))
     })
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginDTO dto, HttpServletResponse response) {
+        Optional<Usuarios> maybe = usuariosRepositorio.findByCorreo(dto.getCorreo());
+        if (maybe.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario no encontrado");
+        }
 
-@PostMapping("/login")
-public ResponseEntity<?> login(@RequestBody LoginDTO dto, HttpServletResponse response) {
-    Optional<Usuarios> maybe = usuariosRepositorio.findByCorreo(dto.getCorreo());
-    if (maybe.isEmpty()) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario no encontrado");
+        Usuarios user = maybe.get();
+        if (user.getClave() == null || !user.getClave().equals(dto.getClave())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Clave incorrecta");
+        }
+
+        String accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
+        String refreshToken = refreshTokenService.createRefreshTokenForUser(user, refreshExpDays);
+
+        Cookie cookie = new Cookie("refreshToken", refreshToken);
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
+        cookie.setSecure(false); 
+        response.addCookie(cookie);
+
+        return ResponseEntity.ok(Map.of("accessToken", accessToken));
     }
-
-    Usuarios user = maybe.get();
-    if (user.getClave() == null || !user.getClave().equals(dto.getClave())) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Clave incorrecta");
-    }
-
-    String accessToken = JwtUtil.generateToken(user.getCorreo(), user.getRol(), jwtSecret, accessExpMinutes);
-    String refreshToken = refreshTokenService.createRefreshTokenForUser(user, refreshExpDays);
-
-    Cookie cookie = new Cookie("refreshToken", refreshToken);
-    cookie.setHttpOnly(true);
-    cookie.setPath("/");
-    cookie.setMaxAge(60 * 60 * 24 * refreshExpDays);
-    cookie.setSecure(false); 
-    response.addCookie(cookie);
-
-    return ResponseEntity.ok(Map.of("accessToken", accessToken));
-}
 }

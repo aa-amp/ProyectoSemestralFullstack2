@@ -7,14 +7,18 @@ public class ProductoDTO {
     private int precio;
     private String img;
     private String categoriaId;
+    private String categoriaNombre;
 
-    public ProductoDTO(Long id, String nombre, String descripcion, int precio, String img, String categoriaId) {
+    public ProductoDTO() {}
+
+    public ProductoDTO(Long id, String nombre, String descripcion, int precio, String img, String categoriaId, String categoriaNombre) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.precio = precio;
         this.img = img;
         this.categoriaId = categoriaId;
+        this.categoriaNombre = categoriaNombre;
     }
 
     public Long getId() { return id; }
@@ -34,4 +38,7 @@ public class ProductoDTO {
 
     public String getCategoriaId() { return categoriaId; }
     public void setCategoriaId(String categoriaId) { this.categoriaId = categoriaId; }
+
+    public String getCategoriaNombre() { return categoriaNombre; }
+    public void setCategoriaNombre(String categoriaNombre) { this.categoriaNombre = categoriaNombre; }
 }

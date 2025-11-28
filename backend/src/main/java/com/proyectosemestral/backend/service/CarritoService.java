@@ -13,6 +13,7 @@ import com.proyectosemestral.backend.dto.CarritoResponse;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,26 +29,32 @@ public class CarritoService {
 
     @Transactional
     public CarritoResponse agregarAlCarrito(AgregarAlCarritoRequest req) {
-        Producto producto = productoRepositorio.findById(req.productoId)
+        Long productoId = req.getProductoId();
+        String usuarioEmail = req.getUsuarioEmail();
+        Integer cantidadReq = req.getCantidad();
+
+        Producto producto = productoRepositorio.findById(productoId)
                 .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
 
-        List<Carrito> pendientes = carritoRepository.findByUsuarioEmailAndFechaCompraIsNull(req.usuarioEmail);
+        List<Carrito> pendientes = carritoRepository.findByUsuarioEmailAndFechaCompraIsNull(usuarioEmail);
         Carrito existente = pendientes.stream()
-                .filter(c -> c.getProducto() != null && c.getProducto().getId().equals(req.productoId))
+                .filter(c -> c.getProducto() != null && c.getProducto().getId().equals(productoId))
                 .findFirst().orElse(null);
 
         if (existente != null) {
-            existente.setCantidad(existente.getCantidad() + (req.cantidad != null ? req.cantidad : 1));
+            int nuevaCant = existente.getCantidad() != null ? existente.getCantidad() : 0;
+            nuevaCant += (cantidadReq != null ? cantidadReq : 1);
+            existente.setCantidad(nuevaCant);
             carritoRepository.save(existente);
         } else {
             Carrito nuevo = new Carrito();
             nuevo.setProducto(producto);
-            nuevo.setUsuarioEmail(req.usuarioEmail);
-            nuevo.setCantidad(req.cantidad != null ? req.cantidad : 1);
+            nuevo.setUsuarioEmail(usuarioEmail);
+            nuevo.setCantidad(cantidadReq != null ? cantidadReq : 1);
             carritoRepository.save(nuevo);
         }
 
-        return obtenerCarrito(req.usuarioEmail);
+        return obtenerCarrito(usuarioEmail);
     }
 
     public CarritoResponse obtenerCarrito(String usuarioEmail) {
@@ -56,20 +63,22 @@ public class CarritoService {
         List<CarritoItemResponse> items = pendientes.stream().map(c -> {
             Producto prod = c.getProducto();
             CarritoItemResponse it = new CarritoItemResponse();
-            it.id = c.getId();
-            it.productoId = prod != null ? prod.getId() : null;
-            it.nombre = prod != null ? safeGetString(prod, new String[]{"getNombre", "getTitle", "getName"}) : null;
-            it.descripcion = prod != null ? safeGetString(prod, new String[]{"getDescripcion", "getDesc", "getDescription"}) : "";
-            it.img = prod != null ? safeGetString(prod, new String[]{"getImg", "getImagen", "getImage", "getImagenUrl", "getUrlImagen", "getRutaImagen"}) : "";
-            it.precio = prod != null ? safeGetInt(prod, new String[]{"getPrecio", "getPrice"}) : 0;
-            it.cantidad = c.getCantidad() != null ? c.getCantidad() : 1;
-            it.subtotal = it.precio * it.cantidad;
+
+            it.setId(c.getId());
+            it.setProductoId(prod != null ? prod.getId() : null);
+            it.setNombre(prod != null ? safeGetString(prod, new String[]{"getNombre", "getTitle", "getName"}) : null);
+            it.setDescripcion(prod != null ? safeGetString(prod, new String[]{"getDescripcion", "getDesc", "getDescription"}) : "");
+            it.setImg(prod != null ? safeGetString(prod, new String[]{"getImg", "getImagen", "getImage", "getImagenUrl", "getUrlImagen", "getRutaImagen"}) : "");
+            it.setPrecio(prod != null ? safeGetInt(prod, new String[]{"getPrecio", "getPrice"}) : 0);
+            it.setCantidad(c.getCantidad() != null ? c.getCantidad() : 1);
+            it.setSubtotal(it.getPrecio() * it.getCantidad());
+
             return it;
         }).collect(Collectors.toList());
 
         CarritoResponse resp = new CarritoResponse();
-        resp.items = items;
-        resp.total = items.stream().mapToInt(i -> i.subtotal).sum();
+        resp.setItems(items);
+        resp.setTotal(items.stream().mapToInt(i -> i.getSubtotal()).sum());
         return resp;
     }
 
@@ -119,26 +128,26 @@ public class CarritoService {
     }
 
     @Transactional
-public CarritoResponse eliminarItem(Long carritoId, String usuarioEmail) {
-    if (carritoRepository.existsById(carritoId)) {
-        carritoRepository.deleteById(carritoId);
-    }
-    return obtenerCarrito(usuarioEmail);
-}
-
-@Transactional
-public CarritoResponse decrementarItem(Long carritoId, String usuarioEmail) {
-    var opt = carritoRepository.findById(carritoId);
-    if (opt.isPresent()) {
-        Carrito c = opt.get();
-        Integer cant = c.getCantidad() != null ? c.getCantidad() : 1;
-        if (cant > 1) {
-            c.setCantidad(cant - 1);
-            carritoRepository.save(c);
-        } else {
+    public CarritoResponse eliminarItem(Long carritoId, String usuarioEmail) {
+        if (carritoRepository.existsById(carritoId)) {
             carritoRepository.deleteById(carritoId);
         }
+        return obtenerCarrito(usuarioEmail);
     }
-    return obtenerCarrito(usuarioEmail);
-}
+
+    @Transactional
+    public CarritoResponse decrementarItem(Long carritoId, String usuarioEmail) {
+        Optional<Carrito> opt = carritoRepository.findById(carritoId);
+        if (opt.isPresent()) {
+            Carrito c = opt.get();
+            Integer cant = c.getCantidad() != null ? c.getCantidad() : 1;
+            if (cant > 1) {
+                c.setCantidad(cant - 1);
+                carritoRepository.save(c);
+            } else {
+                carritoRepository.deleteById(carritoId);
+            }
+        }
+        return obtenerCarrito(usuarioEmail);
+    }
 }

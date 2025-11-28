@@ -24,30 +24,27 @@ public class CategoriaController {
         @ApiResponse(responseCode = "200", description = "Lista de categorías obtenida exitosamente"),
         @ApiResponse(responseCode = "401", description = "No autorizado")
     })
-
     @GetMapping
     public List<Categoria> listar() {
         return categoriaRepositorio.findAll();
     }
 
-    @Operation(summary = "Crear una nueva categoría")
+    @Operation(summary = "Obtener categoría por ID")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Categoría creada exitosamente"),
-        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "200", description = "Categoría obtenida exitosamente"),
+        @ApiResponse(responseCode = "404", description = "Categoría no encontrada")
     })
-
-    @PostMapping
-    public Categoria crear(@RequestBody Categoria categoria) {
-        return categoriaRepositorio.save(categoria);
+    @GetMapping("/{id}")
+    public Categoria obtener(@PathVariable String id) {
+        return categoriaRepositorio.findById(id).orElse(null);
     }
-    
+
     @Operation(summary = "Eliminar una categoría por ID")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Categoría eliminada exitosamente"),
         @ApiResponse(responseCode = "401", description = "No autorizado"),
         @ApiResponse(responseCode = "404", description = "Categoría no encontrada")
     })
-
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable String id) {
         categoriaRepositorio.deleteById(id);

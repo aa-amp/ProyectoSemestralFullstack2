@@ -8,10 +8,7 @@ import java.util.Date;
 
 public class JwtUtil {
 
-    /**
-     * Genera un token JWT HS256 con claim "role" y subject = email.
-     * minutesExp: tiempo de expiración en minutos.
-     */
+    
     public static String generateToken(String email, String role, String secret, int minutesExp) {
         long nowMillis = System.currentTimeMillis();
         Date now = new Date(nowMillis);

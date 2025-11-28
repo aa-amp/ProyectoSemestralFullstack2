@@ -2,8 +2,11 @@ package com.proyectosemestral.backend.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import java.net.URI;
 import java.util.List;
+
 import com.proyectosemestral.backend.service.ProductoService;
 import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
@@ -24,9 +27,33 @@ public class ProductoController {
         return productoService.listarProductos();
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Long id) {
+        ProductoDTO dto = productoService.obtenerPorId(id);
+        if (dto == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(dto);
+    }
+
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Producto> crear(@RequestBody CrearProductoRequest req) {
         Producto p = productoService.crearProducto(req);
         return ResponseEntity.created(URI.create("/api/productos/" + p.getId())).body(p);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Producto> actualizar(@PathVariable Long id, @RequestBody CrearProductoRequest req) {
+        Producto actualizado = productoService.actualizarProducto(id, req);
+        if (actualizado == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(actualizado);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        boolean ok = productoService.eliminarProducto(id);
+        if (!ok) return ResponseEntity.notFound().build();
+        return ResponseEntity.noContent().build();
     }
 }

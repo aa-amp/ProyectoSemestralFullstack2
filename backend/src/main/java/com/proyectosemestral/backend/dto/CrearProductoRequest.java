@@ -1,9 +1,59 @@
 package com.proyectosemestral.backend.dto;
 
 public class CrearProductoRequest {
-    public String nombre;
-    public String descripcion;
-    public int precio;
-    public String categoriaId;
-    public String img;
+    private String nombre;
+    private String descripcion;
+    private Integer precio;
+    private String categoriaId;
+    private String img;
+
+    public CrearProductoRequest() {}
+
+    public CrearProductoRequest(String nombre, String descripcion, Integer precio, String categoriaId, String img) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.categoriaId = categoriaId;
+        this.img = img;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public Integer getPrecio() {
+        return precio;
+    }
+
+    public void setPrecio(Integer precio) {
+        this.precio = precio;
+    }
+
+    public String getCategoriaId() {
+        return categoriaId;
+    }
+
+    public void setCategoriaId(String categoriaId) {
+        this.categoriaId = categoriaId;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
+    }
 }

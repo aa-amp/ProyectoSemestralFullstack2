@@ -1,8 +1,14 @@
 package com.proyectosemestral.backend.config;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -14,6 +20,7 @@ import com.proyectosemestral.backend.security.JwtAuthenticationFilter;
 import com.proyectosemestral.backend.security.OAuth2SuccessHandler;
 
 @Configuration
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
@@ -36,16 +43,18 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(
                     "/swagger-ui/**",
                     "/v3/api-docs/**",
                     "/api-docs/**",
                     "/oauth2/**",
-                    "/auth/**",
-                    "/api/categorias",
-                    "/api/productos/**",
-                    "/api/carrito/**"
+                    "/api/auth/**",
+                    "/auth/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/productos/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth -> oauth
@@ -60,19 +69,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cfg = new CorsConfiguration();
-        for (String origin : allowedOrigins.split(",")) {
-            String trimmed = origin.trim();
-            if (!trimmed.isEmpty()) cfg.addAllowedOrigin(trimmed);
-        }
-        cfg.addAllowedHeader("*");
-        cfg.addAllowedMethod("GET");
-        cfg.addAllowedMethod("POST");
-        cfg.addAllowedMethod("PUT");
-        cfg.addAllowedMethod("DELETE");
-        cfg.addAllowedMethod("OPTIONS");
-        cfg.addAllowedOriginPattern("*");
+
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                                     .map(String::trim)
+                                     .filter(s -> !s.isEmpty())
+                                     .collect(Collectors.toList());
+
+        cfg.setAllowedOrigins(origins);
+        cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        cfg.setAllowedHeaders(List.of("*"));
         cfg.setAllowCredentials(true);
-        cfg.addExposedHeader("Authorization");
+        cfg.setExposedHeaders(List.of("Authorization", "Content-Disposition"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cfg);

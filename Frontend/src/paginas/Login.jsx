@@ -1,24 +1,73 @@
+// Frontend/src/paginas/Login.jsx
 import { useState } from "react";
-import { useLogin } from "../contexto/LoginContexto";
 import { useNavigate } from "react-router-dom";
 import "../estilos/botongoogle.css";
+import { authFetch } from "../utils/authFetch"; // usa authFetch para userinfo
+import { setAccessToken } from "../utils/authStorage"; // si tienes helper para guardar token
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
 export default function Login() {
-  const { procesarLogin } = useLogin();
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [errores, setErrores] = useState([]);
   const navigate = useNavigate();
 
-  const manejarEnvio = (e) => {
+  const manejarEnvio = async (e) => {
     e.preventDefault();
-    const resultado = procesarLogin(correo, clave);
+    setErrores([]);
+    try {
+      const resp = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ correo, clave }),
+        credentials: "include" // permite cookie refresh si backend la setea
+      });
 
-    if (resultado.errores) {
-      setErrores(resultado.errores);
-    } else {
-      setErrores([]);
+      if (!resp.ok) {
+        const text = await resp.text().catch(() => "Credenciales inválidas");
+        setErrores([text || "Credenciales inválidas"]);
+        return;
+      }
+
+      const data = await resp.json().catch(() => null);
+      const accessToken = data?.accessToken;
+      if (!accessToken) {
+        setErrores(["No se recibió token de acceso"]);
+        return;
+      }
+
+      // Guarda el token usando tu helper si existe, si no usa localStorage
+      try {
+        // si tienes setAccessToken en authStorage, úsalo; si no, guarda en localStorage
+        if (typeof setAccessToken === "function") {
+          setAccessToken(accessToken);
+        } else {
+          localStorage.setItem("accessToken", accessToken);
+        }
+      } catch (e) {
+        localStorage.setItem("accessToken", accessToken);
+      }
+
+      // Obtener perfil usando authFetch (maneja renovación si hace falta)
+      const userResp = await authFetch(`${API_BASE}/api/auth/userinfo`, { method: "GET" });
+
+      if (!userResp.ok) {
+        // limpiar token si userinfo falla
+        try { localStorage.removeItem("accessToken"); } catch (_) {}
+        setErrores(["No se pudo obtener información del usuario"]);
+        return;
+      }
+
+      const perfil = await userResp.json();
+      if (perfil.rol) localStorage.setItem("role", perfil.rol);
+      if (perfil.correo) localStorage.setItem("usuarioEmail", perfil.correo);
+
+      // Redirigir a MiCuenta
       navigate("/micuenta");
+    } catch (err) {
+      console.error("Error en login:", err);
+      setErrores([err.message || "Error en el login"]);
     }
   };
 
@@ -33,6 +82,7 @@ export default function Login() {
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
             placeholder="Correo institucional"
+            required
           />
           <input
             id="clave"
@@ -40,6 +90,7 @@ export default function Login() {
             value={clave}
             onChange={(e) => setClave(e.target.value)}
             placeholder="Clave"
+            required
           />
           <input type="submit" value="Ingresar" />
         </form>
@@ -47,7 +98,7 @@ export default function Login() {
         <button
           type="button"
           onClick={() => {
-            window.location.href = "http://localhost:8080/oauth2/authorization/google";
+            window.location.href = `${API_BASE}/oauth2/authorization/google`;
           }}
           className="google-login-button"
         >
