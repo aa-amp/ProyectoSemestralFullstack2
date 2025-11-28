@@ -6,13 +6,13 @@ const CarritoContexto = createContext();
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("access_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 const normalizeItemFromServer = (it) => {
   const productoId = it.productoId ?? it.producto?.id ?? null;
-  const productoCarritoId = it.id ?? it.productoCarritoId ?? it.carritoId ?? null;
+  const productoCarritoId = it.productoCarritoId ?? it.id ?? it.carritoId ?? null;
   const rawImg = it.img ?? it.image ?? it.producto?.img ?? it.producto?.image ?? "";
   const img = rawImg
     ? (rawImg.startsWith("http://") || rawImg.startsWith("https://") ? rawImg : `${API_BASE}${rawImg.startsWith("/") ? rawImg : `/${rawImg}`}`)
@@ -103,8 +103,9 @@ export function CarritoProvider({ children }) {
     );
 
     try {
-      await axios.post(`${API_BASE}/api/carrito/decrementar`, { carritoId: identifier, usuarioEmail }, { headers: getAuthHeaders() });
-      await syncFromServer(usuarioEmail);
+      const resp = await axios.post(`${API_BASE}/api/carrito/decrementar`, { carritoId: identifier, usuarioEmail }, { headers: getAuthHeaders() });
+      const items = (resp.data.items || []).map(normalizeItemFromServer);
+      setCarrito(items);
     } catch (e) {
       console.error("Error al decrementar item en backend:", e);
       try { await syncFromServer(usuarioEmail); } catch (_) {}
@@ -118,8 +119,9 @@ export function CarritoProvider({ children }) {
     setCarrito(prev => prev.filter(p => p.productoCarritoId !== identifier && p.id !== identifier));
 
     try {
-      await axios.delete(`${API_BASE}/api/carrito/${identifier}`, { params: { usuarioEmail }, headers: getAuthHeaders() });
-      await syncFromServer(usuarioEmail);
+      const resp = await axios.delete(`${API_BASE}/api/carrito/${identifier}`, { params: { usuarioEmail }, headers: getAuthHeaders() });
+      const items = (resp.data.items || []).map(normalizeItemFromServer);
+      setCarrito(items);
     } catch (e) {
       console.error("Error al eliminar item en backend:", e);
       try { await syncFromServer(usuarioEmail); } catch (_) {}
@@ -128,11 +130,25 @@ export function CarritoProvider({ children }) {
 
   const vaciarCarrito = async () => {
     const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
+    // Optimista: limpiar UI inmediatamente
     setCarrito([]);
     try {
-      await axios.post(`${API_BASE}/api/carrito/checkout`, { usuarioEmail }, { headers: getAuthHeaders() });
+      const resp = await axios.post(`${API_BASE}/api/carrito/checkout`, { usuarioEmail }, { headers: getAuthHeaders() });
+      // El backend devuelve los items marcados como comprados.
+      // Para que el carrito quede vacío en la UI debemos mantener el estado vacío,
+      // y no reponerlo con los items devueltos por checkout.
+      // Si quieres verificar el resultado del backend, puedes usar resp.data.items.
+      // Aseguramos sincronizar con el servidor para confirmar que no quedan items activos.
+      try {
+        await syncFromServer(usuarioEmail);
+      } catch (syncErr) {
+        // Si la sincronización falla, dejamos el carrito vacío en la UI (estado optimista).
+        console.warn("No se pudo sincronizar tras checkout:", syncErr);
+      }
     } catch (e) {
       console.error("Error al vaciar carrito en backend:", e);
+      // En caso de error, re-sincronizamos para recuperar estado real del servidor
+      try { await syncFromServer(usuarioEmail); } catch (_) {}
     }
   };
 

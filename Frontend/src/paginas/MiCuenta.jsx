@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "../estilos/styles.css";
 import { authFetch } from "../utils/authFetch";
 import AdminControl from "../componentes/AdminControl";
+import { removeAccessToken, removeUserEmail, removeRole } from "../utils/authStorage";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
@@ -22,8 +23,9 @@ export default function MiCuenta() {
       })
       .catch((err) => {
         console.error("Error al obtener perfil:", err);
-        try { localStorage.removeItem("accessToken"); } catch (_) {}
-        try { localStorage.removeItem("role"); } catch (_) {}
+        try { removeAccessToken(); } catch (_) {}
+        try { removeRole(); } catch (_) {}
+        try { removeUserEmail(); } catch (_) {}
         navigate("/login?error=auth", { replace: true });
       });
     return () => { mounted = false; };
@@ -40,6 +42,22 @@ export default function MiCuenta() {
   }
 
   const isAdmin = (perfil.rol || "").toUpperCase().includes("ADMIN");
+
+  async function handleLogout() {
+    try {
+      await fetch(`${API_BASE}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch (e) {
+      console.warn("Error llamando logout al backend:", e);
+    } finally {
+      try { removeAccessToken(); } catch (_) {}
+      try { removeRole(); } catch (_) {}
+      try { removeUserEmail(); } catch (_) {}
+      navigate("/login", { replace: true });
+    }
+  }
 
   return (
     <div className="page-wrapper">
@@ -60,9 +78,10 @@ export default function MiCuenta() {
           </section>
         )}
 
-        <Link to="/" className="boton-reging">
-          Volver a Inicio
-        </Link>
+        <div style={{ marginTop: 20, display: "flex", gap: 10 }}>
+          <button className="boton-reging" onClick={handleLogout}>Cerrar sesión</button>
+          <Link to="/" className="boton-reging">Volver a Inicio</Link>
+        </div>
       </main>
     </div>
   );

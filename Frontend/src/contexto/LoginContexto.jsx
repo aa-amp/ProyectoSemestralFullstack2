@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import { SHA1 } from "../utils/sha1";
+import { removeAccessToken, removeUserEmail, removeRole, setUserEmail, setRole, setAccessToken } from "../utils/authStorage";
 
 const LoginContexto = createContext();
 
@@ -22,12 +23,23 @@ export function LoginProvider({ children }) {
     if (errores.length > 0) return { errores };
 
     const claveHasheada = SHA1(clave);
-    window.location.href = "/micuenta";
     return { claveHasheada };
   }
 
+  function guardarSesion({ accessToken, usuarioEmail, role }) {
+    if (accessToken) setAccessToken(accessToken);
+    if (usuarioEmail) setUserEmail(usuarioEmail);
+    if (role) setRole(role);
+  }
+
+  function logout() {
+    try { removeAccessToken(); } catch (_) {}
+    try { removeUserEmail(); } catch (_) {}
+    try { removeRole(); } catch (_) {}
+  }
+
   return (
-    <LoginContexto.Provider value={{ procesarLogin }}>
+    <LoginContexto.Provider value={{ procesarLogin, guardarSesion, logout }}>
       {children}
     </LoginContexto.Provider>
   );
