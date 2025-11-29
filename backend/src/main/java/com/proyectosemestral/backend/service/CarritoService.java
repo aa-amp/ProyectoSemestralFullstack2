@@ -5,7 +5,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import com.proyectosemestral.backend.model.Carrito;
 import com.proyectosemestral.backend.repositorio.CarritoRepositorio;
 import com.proyectosemestral.backend.model.Producto;
@@ -21,12 +20,22 @@ public class CarritoService {
 
     @Transactional
     public Carrito agregarItem(String usuarioEmail, Long productoId, Integer cantidad, Producto producto) {
-        Carrito c = new Carrito();
-        c.setUsuarioEmail(usuarioEmail);
-        c.setProducto(producto);
-        c.setCantidad(cantidad == null ? 1 : cantidad);
-        c.setFechaCompra(null);
-        return carritoRepositorio.save(c);
+        Optional<Carrito> existente = carritoRepositorio.findByUsuarioEmailAndProducto_IdAndFechaCompraIsNull(usuarioEmail, productoId);
+        if (existente.isPresent()) {
+            Carrito c = existente.get();
+            int nueva = (c.getCantidad() == null ? 0 : c.getCantidad()) + (cantidad == null ? 1 : cantidad);
+            c.setCantidad(nueva);
+            return carritoRepositorio.save(c);
+        } else {
+            Carrito c = new Carrito();
+            c.setUsuarioEmail(usuarioEmail);
+            Producto p = new Producto();
+            p.setId(productoId);
+            c.setProducto(p);
+            c.setCantidad(cantidad == null ? 1 : cantidad);
+            c.setFechaCompra(null);
+            return carritoRepositorio.save(c);
+        }
     }
 
     public List<Carrito> obtenerPorUsuario(String usuarioEmail) {

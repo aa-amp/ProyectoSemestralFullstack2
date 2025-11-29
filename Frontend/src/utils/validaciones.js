@@ -21,10 +21,12 @@ export function validarRut(rutCompleto) {
   else if (dvEsperado === 10) dvEsperado = "K";
   else dvEsperado = dvEsperado.toString();
 
-  return dv === dvEsperado;
+  return dv.toUpperCase() === dvEsperado;
 }
 
 export function validarCorreo(correo) {
-  const regex = /^[a-zA-Z0-9._%+-]+@duocuc\.cl$/;
-  return regex.test(correo);
+  if (!correo || typeof correo !== "string") return false;
+  const c = correo.trim().toLowerCase();
+  const regex = /^[^@]+@(duocuc\.cl|profesor\.duoc\.cl|gmail\.com)$/;
+  return regex.test(c);
 }

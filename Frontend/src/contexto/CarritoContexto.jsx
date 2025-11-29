@@ -130,24 +130,16 @@ export function CarritoProvider({ children }) {
 
   const vaciarCarrito = async () => {
     const usuarioEmail = localStorage.getItem("usuarioEmail") || "test@ejemplo.cl";
-    // Optimista: limpiar UI inmediatamente
     setCarrito([]);
     try {
       const resp = await axios.post(`${API_BASE}/api/carrito/checkout`, { usuarioEmail }, { headers: getAuthHeaders() });
-      // El backend devuelve los items marcados como comprados.
-      // Para que el carrito quede vacío en la UI debemos mantener el estado vacío,
-      // y no reponerlo con los items devueltos por checkout.
-      // Si quieres verificar el resultado del backend, puedes usar resp.data.items.
-      // Aseguramos sincronizar con el servidor para confirmar que no quedan items activos.
       try {
         await syncFromServer(usuarioEmail);
       } catch (syncErr) {
-        // Si la sincronización falla, dejamos el carrito vacío en la UI (estado optimista).
         console.warn("No se pudo sincronizar tras checkout:", syncErr);
       }
     } catch (e) {
       console.error("Error al vaciar carrito en backend:", e);
-      // En caso de error, re-sincronizamos para recuperar estado real del servidor
       try { await syncFromServer(usuarioEmail); } catch (_) {}
     }
   };

@@ -8,10 +8,8 @@ import com.proyectosemestral.backend.model.Producto;
 import com.proyectosemestral.backend.model.Categoria;
 import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
-
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class ProductoService {
@@ -25,15 +23,15 @@ public class ProductoService {
     }
 
     public List<ProductoDTO> listarProductos() {
-        return productoRepositorio.findAll()
-                .stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+        return productoRepositorio.findAllWithCategoryName();
     }
 
     public ProductoDTO obtenerPorId(Long id) {
-        Optional<Producto> opt = productoRepositorio.findById(id);
-        return opt.map(this::toDto).orElse(null);
+        return productoRepositorio.findByIdWithCategoryName(id).orElse(null);
+    }
+
+    public Producto obtenerProductoEntity(Long id) {
+        return productoRepositorio.findById(id).orElse(null);
     }
 
     public Producto crearProducto(CrearProductoRequest req) {
@@ -49,6 +47,12 @@ public class ProductoService {
             p.setCategoria(c);
         } else {
             p.setCategoria(null);
+        }
+
+        if (req.getCaracteristicas() != null && !req.getCaracteristicas().isEmpty()) {
+            p.setCaracteristicas(String.join(",", req.getCaracteristicas()));
+        } else {
+            p.setCaracteristicas(null);
         }
 
         return productoRepositorio.save(p);
@@ -72,6 +76,10 @@ public class ProductoService {
             p.setCategoria(null);
         }
 
+        if (req.getCaracteristicas() != null) {
+            p.setCaracteristicas(req.getCaracteristicas().isEmpty() ? null : String.join(",", req.getCaracteristicas()));
+        }
+
         return productoRepositorio.save(p);
     }
 
@@ -80,24 +88,5 @@ public class ProductoService {
         if (opt.isEmpty()) return false;
         productoRepositorio.delete(opt.get());
         return true;
-    }
-
-    private ProductoDTO toDto(Producto p) {
-        String categoriaId = null;
-        String categoriaNombre = null;
-        Categoria c = p.getCategoria();
-        if (c != null) {
-            categoriaId = c.getId();
-            categoriaNombre = c.getNombre();
-        }
-        return new ProductoDTO(
-                p.getId(),
-                p.getNombre(),
-                p.getDescripcion(),
-                p.getPrecio(),
-                p.getImg(),
-                categoriaId,
-                categoriaNombre
-        );
     }
 }

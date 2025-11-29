@@ -1,4 +1,3 @@
-// Frontend/src/paginas/Registro.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RegistroCo from "../componentes/RegistroCo";
@@ -31,7 +30,7 @@ export default function Registro() {
     if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(form.nombre)) erroresTemp.push("El nombre solo puede contener letras.");
     if (!form.apellido.trim()) erroresTemp.push("Debe ingresar el apellido.");
     if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(form.apellido)) erroresTemp.push("El apellido solo puede contener letras.");
-    if (!validarCorreo(form.correo)) erroresTemp.push("Correo inválido. Debe ser usuario@duocuc.cl.");
+    if (!validarCorreo((form.correo || "").trim().toLowerCase())) erroresTemp.push("Correo inválido. Debe terminar en @duocuc.cl, @profesor.duoc.cl o @gmail.com.");
     if ((form.clave || "").length < 6) erroresTemp.push("Contraseña debe tener al menos 6 caracteres.");
     if (!validarRut(form.rut)) erroresTemp.push("RUT inválido.");
 
@@ -45,8 +44,8 @@ export default function Registro() {
     setLoading(true);
 
     const payload = {
-      correo: form.correo.trim().toLowerCase(),
-      clave: SHA1(form.clave),
+      correo: (form.correo || "").trim().toLowerCase(),
+      clave: SHA1(form.clave || ""),
       nombreCompleto: `${form.nombre.trim()} ${form.apellido.trim()}`.trim(),
       rut: limpiarRut(form.rut)
     };

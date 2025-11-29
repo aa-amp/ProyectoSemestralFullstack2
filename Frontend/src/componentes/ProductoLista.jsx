@@ -20,6 +20,7 @@ export default function ProductoLista({ productos, loading, onEdit, onDelete, ap
             <p className="producto-desc">{p.descripcion}</p>
             <p className="producto-precio">Precio: {p.precio}</p>
             <p className="producto-categoria">Categoría: {p.categoriaNombre || "—"}</p>
+            <p className="producto-caracteristicas">Características: {p.caracteristicas ? (Array.isArray(p.caracteristicas) ? p.caracteristicas.join(", ") : String(p.caracteristicas)) : "—"}</p>
           </div>
           <div className="producto-actions">
             <button className="btn-secondary" onClick={() => onEdit(p)}>Editar</button>

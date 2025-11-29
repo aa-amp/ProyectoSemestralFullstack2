@@ -18,7 +18,15 @@ export default function AdminControl() {
     eliminarProducto
   } = useProductoUser();
 
-  const [form, setForm] = useState({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
+  const [form, setForm] = useState({
+    id: null,
+    nombre: "",
+    descripcion: "",
+    precio: "",
+    img: "",
+    categoriaId: "",
+    caracteristicas: { vegano: false, alcohol: false, sinGluten: false }
+  });
   const [editingId, setEditingId] = useState(null);
   const [showProducts, setShowProducts] = useState(false);
   const [buscarId, setBuscarId] = useState("");
@@ -41,7 +49,11 @@ export default function AdminControl() {
   }
 
   function onChange(e) {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
+    if (type === "checkbox") {
+      setForm(prev => ({ ...prev, caracteristicas: { ...(prev.caracteristicas || {}), [name]: checked } }));
+      return;
+    }
     setForm(prev => ({ ...prev, [name]: value }));
   }
 
@@ -70,20 +82,31 @@ export default function AdminControl() {
           precio: p.precio,
           img: p.img,
           categoriaId: p.categoriaId ?? (p.categoria ? p.categoria.id : ""),
-          categoriaNombre: p.categoriaNombre ?? (p.categoria ? p.categoria.nombre : "")
+          categoriaNombre: p.categoriaNombre ?? (p.categoria ? p.categoria.nombre : ""),
+          caracteristicas: p.caracteristicas
         };
+        const caracteristicasObj = { vegano: false, alcohol: false, sinGluten: false };
+        if (dto.caracteristicas) {
+          const list = Array.isArray(dto.caracteristicas) ? dto.caracteristicas : String(dto.caracteristicas).split(",").map(s => s.trim()).filter(Boolean);
+          list.forEach(k => {
+            if (k === "vegano") caracteristicasObj.vegano = true;
+            if (k === "alcohol") caracteristicasObj.alcohol = true;
+            if (k === "sinGluten") caracteristicasObj.sinGluten = true;
+          });
+        }
         setForm({
           id: dto.id,
           nombre: dto.nombre || "",
           descripcion: dto.descripcion || "",
           precio: String(dto.precio ?? ""),
           img: dto.img || "",
-          categoriaId: dto.categoriaId || ""
+          categoriaId: dto.categoriaId || "",
+          caracteristicas: caracteristicasObj
         });
         setEditingId(dto.id);
         setShowProducts(true);
       } else {
-        setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
+        setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "", caracteristicas: { vegano: false, alcohol: false, sinGluten: false } });
         setEditingId(null);
         setShowProducts(true);
       }
@@ -101,7 +124,8 @@ export default function AdminControl() {
       descripcion: form.descripcion,
       precio: parseInt(form.precio || "0", 10),
       img: form.img || null,
-      categoriaId: form.categoriaId || null
+      categoriaId: form.categoriaId || null,
+      caracteristicas: Object.keys(form.caracteristicas || {}).filter(k => form.caracteristicas[k])
     };
     try {
       if (editingId) {
@@ -110,7 +134,7 @@ export default function AdminControl() {
       } else {
         await crearProducto(body);
       }
-      setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" });
+      setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "", caracteristicas: { vegano: false, alcohol: false, sinGluten: false } });
       await fetchProductos();
       setShowProducts(true);
     } catch (err) {
@@ -120,6 +144,15 @@ export default function AdminControl() {
   }
 
   function startEdit(p) {
+    const caracteristicasObj = { vegano: false, alcohol: false, sinGluten: false };
+    if (p.caracteristicas) {
+      const list = Array.isArray(p.caracteristicas) ? p.caracteristicas : String(p.caracteristicas).split(",").map(s => s.trim()).filter(Boolean);
+      list.forEach(k => {
+        if (k === "vegano") caracteristicasObj.vegano = true;
+        if (k === "alcohol") caracteristicasObj.alcohol = true;
+        if (k === "sinGluten") caracteristicasObj.sinGluten = true;
+      });
+    }
     setEditingId(p.id);
     setForm({
       id: p.id,
@@ -127,7 +160,8 @@ export default function AdminControl() {
       descripcion: p.descripcion || "",
       precio: String(p.precio ?? ""),
       img: p.img || "",
-      categoriaId: p.categoriaId || ""
+      categoriaId: p.categoriaId || "",
+      caracteristicas: caracteristicasObj
     });
   }
 
@@ -169,7 +203,7 @@ export default function AdminControl() {
           categorias={categorias}
           onChange={onChange}
           onSubmit={onSubmit}
-          onCancel={() => { setEditingId(null); setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "" }); }}
+          onCancel={() => { setEditingId(null); setForm({ id: null, nombre: "", descripcion: "", precio: "", img: "", categoriaId: "", caracteristicas: { vegano: false, alcohol: false, sinGluten: false } }); }}
           editing={!!editingId}
         />
       </div>

@@ -16,4 +16,6 @@ public interface CarritoRepositorio extends JpaRepository<Carrito, Long> {
     Optional<Carrito> findByIdAndUsuarioEmail(Long id, String usuarioEmail);
 
     void deleteByUsuarioEmail(String usuarioEmail);
+
+    Optional<Carrito> findByUsuarioEmailAndProducto_IdAndFechaCompraIsNull(String usuarioEmail, Long productoId);
 }
