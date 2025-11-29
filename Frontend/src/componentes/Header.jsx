@@ -1,8 +1,36 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "../estilos/styles.css";
+import { getUserEmail, getRole, clearSession } from "../utils/authStorage";
 
 export default function Header() {
+  const [email, setEmail] = useState(getUserEmail());
+  const [role, setRole] = useState(getRole());
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    function syncSession() {
+      setEmail(getUserEmail());
+      setRole(getRole());
+    }
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, []);
+
+  function formatDisplayName(val) {
+    if (!val) return "Invitado";
+    return val.split("@")[0];
+  }
+
+  const roleClass = role ? (role.toLowerCase().includes("admin") ? "admin" : "user") : "anon";
+
+  function handleLogout() {
+    clearSession(); 
+    setEmail(null);
+    setRole(null);
+    navigate("/login");
+  }
+
   return (
     <>
       <header className="site-header">
@@ -26,13 +54,24 @@ export default function Header() {
           <li><Link to="/nosotros">Nosotros</Link></li>
           <li><Link to="/contacto">Contacto</Link></li>
           <li><Link to="/ayuda">Ayuda y preguntas frecuentes</Link></li>
-          <li><Link to = "/micuenta">Mi Cuenta</Link></li>
+          <li><Link to="/micuenta">Mi Cuenta</Link></li>
         </ul>
       </nav>
 
       <div className="ingreso">
-        <Link to="/login" className="boton-reging">Ingreso Cuenta</Link>
-        <Link to="/registro" className="boton-reging">Registrarse</Link>
+        <div className="user-badge">
+          <span className={`role-icon ${roleClass}`} aria-hidden="true"></span>
+          <span className="user-name">{formatDisplayName(email)}</span>
+        </div>
+
+        {email ? (
+          <button className="boton-reging" onClick={handleLogout}>Cerrar sesión</button>
+        ) : (
+          <>
+            <Link to="/login" className="boton-reging">Ingreso Cuenta</Link>
+            <Link to="/registro" className="boton-reging">Registrarse</Link>
+          </>
+        )}
       </div>
     </>
   );

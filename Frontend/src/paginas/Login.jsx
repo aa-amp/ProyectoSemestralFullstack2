@@ -1,9 +1,8 @@
-// Frontend/src/paginas/Login.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../estilos/botongoogle.css";
-import { authFetch } from "../utils/authFetch"; // usa authFetch para userinfo
-import { setAccessToken } from "../utils/authStorage"; // si tienes helper para guardar token
+import { authFetch } from "../utils/authFetch";
+import { setAccessToken, setUserEmail, setRole, clearSession } from "../utils/authStorage";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
@@ -21,7 +20,7 @@ export default function Login() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ correo, clave }),
-        credentials: "include" // permite cookie refresh si backend la setea
+        credentials: "include"
       });
 
       if (!resp.ok) {
@@ -37,34 +36,24 @@ export default function Login() {
         return;
       }
 
-      // Guarda el token usando tu helper si existe, si no usa localStorage
-      try {
-        // si tienes setAccessToken en authStorage, úsalo; si no, guarda en localStorage
-        if (typeof setAccessToken === "function") {
-          setAccessToken(accessToken);
-        } else {
-          localStorage.setItem("accessToken", accessToken);
-        }
-      } catch (e) {
-        localStorage.setItem("accessToken", accessToken);
-      }
+      setAccessToken(accessToken);
 
-      // Obtener perfil usando authFetch (maneja renovación si hace falta)
       const userResp = await authFetch(`${API_BASE}/api/auth/userinfo`, { method: "GET" });
 
       if (!userResp.ok) {
-        // limpiar token si userinfo falla
-        try { localStorage.removeItem("accessToken"); } catch (_) {}
+        clearSession();
         setErrores(["No se pudo obtener información del usuario"]);
         return;
       }
 
       const perfil = await userResp.json();
-      if (perfil.rol) localStorage.setItem("role", perfil.rol);
-      if (perfil.correo) localStorage.setItem("usuarioEmail", perfil.correo);
+      if (perfil.rol) setRole(perfil.rol);
+      if (perfil.correo) setUserEmail(perfil.correo);
 
-      // Redirigir a MiCuenta
+      window.dispatchEvent(new Event("storage"));
+
       navigate("/micuenta");
+
     } catch (err) {
       console.error("Error en login:", err);
       setErrores([err.message || "Error en el login"]);

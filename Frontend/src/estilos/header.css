@@ -8,7 +8,10 @@
   font-family: 'Playfair Display', serif;
 }
 
-.site-header .logo { width: 200px; height: auto; }
+.site-header .logo {
+  width: 200px;
+  height: auto;
+}
 
 .site-header .carrito-logo {
   width: 100px;
@@ -29,4 +32,34 @@
 .site-title-link {
   text-decoration: none;
   color: inherit;
+}
+
+/* Ícono dinámico según rol */
+.role-icon {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.role-icon.admin {
+  background-image: url("/imagenes/icono_admin.png");
+}
+
+.role-icon.user {
+  background-image: url("/imagenes/icono_usuario.png");
+}
+
+.role-icon.anon {
+  background-image: url("/imagenes/icono_invitado.png");
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 35px;
 }

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { setAccessToken, removeAccessToken } from "../utils/authStorage";
+import { setAccessToken, removeAccessToken, setUserEmail, setRole } from "../utils/authStorage";
 
 export default function OAuth2Callback() {
   const navigate = useNavigate();
@@ -51,7 +51,12 @@ export default function OAuth2Callback() {
         }
         return r.json();
       })
-      .then(() => {
+      .then((perfil) => {
+        if (perfil.correo) setUserEmail(perfil.correo);
+        if (perfil.rol) setRole(perfil.rol);
+
+        window.dispatchEvent(new Event("storage"));
+
         navigate("/micuenta", { replace: true });
       })
       .catch(() => {

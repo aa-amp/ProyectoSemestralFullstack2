@@ -1,3 +1,4 @@
+// Frontend/src/App.jsx
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Header from "./componentes/Header";
@@ -11,7 +12,7 @@ import Ayuda from "./paginas/Ayuda";
 import Login from "./paginas/Login";
 import MiCuenta from "./paginas/MiCuenta";
 import Registro from "./paginas/Registro";
-import OAuth2Callback from "./paginas/OAuth2Callback"; // <-- nuevo import
+import OAuth2Callback from "./paginas/OAuth2Callback";
 
 export default function App() {
   return (
@@ -26,7 +27,7 @@ export default function App() {
           <Route path="/contacto" element={<Contacto />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/oauth2/callback" element={<OAuth2Callback />} /> {/* <-- nueva ruta */}
+          <Route path="/oauth2/callback" element={<OAuth2Callback />} />
           <Route path="/micuenta" element={<MiCuenta />} />
           <Route path="/registro" element={<Registro />} />
         </Routes>
