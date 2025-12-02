@@ -34,7 +34,7 @@ public class RegistroController {
         @ApiResponse(responseCode = "409", description = "Conflicto: El usuario ya existe (correo duplicado)")
     })
 
-    @PostMapping(path = {"/registrar", "/register"})
+    @PostMapping(path = {"/registrar"})
     public ResponseEntity<?> register(@RequestBody RegistroDTO dto) {
         if (dto.getCorreo() == null || dto.getCorreo().isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Correo requerido"));
