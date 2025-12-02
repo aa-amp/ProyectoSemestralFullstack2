@@ -95,19 +95,6 @@ public class CarritoController {
         return ResponseEntity.ok(Map.of("items", mapped));
     }
 
-    @Operation(summary = "Decrementar cantidad de un ítem", description = "Reduce en 1 la cantidad de un producto en el carrito.")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Cantidad decrementada exitosamente")
-    })
-
-    @PostMapping("/decrementar")
-    public ResponseEntity<?> decrementarItem(@RequestBody Map<String,String> body) {
-        Long carritoId = Long.valueOf(body.get("carritoId"));
-        String usuarioEmail = body.get("usuarioEmail");
-        List<Carrito> items = carritoService.decrementarItem(carritoId, usuarioEmail);
-        List<Map<String,Object>> mapped = items.stream().map(this::mapCarrito).collect(Collectors.toList());
-        return ResponseEntity.ok(Map.of("items", mapped));
-    }
 
     private Map<String,Object> mapCarrito(Carrito c) {
         Producto p = c.getProducto();
