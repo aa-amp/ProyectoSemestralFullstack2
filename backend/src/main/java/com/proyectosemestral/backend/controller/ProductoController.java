@@ -12,8 +12,16 @@ import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
 import com.proyectosemestral.backend.model.Producto;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/productos")
+@Tag(name = "Productos", description = "Gestión de productos (CRUD)")
 public class ProductoController {
 
     private final ProductoService productoService;
@@ -22,10 +30,21 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
+    @Operation(summary = "Listar productos", description = "Obtiene la lista completa de productos disponibles.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente")
+    })
+
     @GetMapping
     public List<ProductoDTO> listar() {
         return productoService.listarProductos();
     }
+
+    @Operation(summary = "Obtener producto por ID", description = "Busca un producto específico por su identificador.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Producto encontrado"),
+        @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Long id) {
@@ -33,6 +52,14 @@ public class ProductoController {
         if (dto == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(dto);
     }
+
+    @Operation(summary = "Crear producto", description = "Crea un nuevo producto. Requiere rol de ADMIN.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Producto creado exitosamente"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido (requiere rol ADMIN)")
+    })
+    @SecurityRequirement(name = "BearerAuth")
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -42,6 +69,15 @@ public class ProductoController {
         return ResponseEntity.created(URI.create("/api/productos/" + p.getId())).body(dto);
     }
 
+    @Operation(summary = "Actualizar producto", description = "Actualiza un producto existente. Requiere rol de ADMIN.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Producto actualizado exitosamente"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido (requiere rol ADMIN)"),
+        @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
+    @SecurityRequirement(name = "BearerAuth")
+
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> actualizar(@PathVariable Long id, @RequestBody CrearProductoRequest req) {
@@ -50,6 +86,14 @@ public class ProductoController {
         ProductoDTO dto = productoService.obtenerPorId(actualizado.getId());
         return ResponseEntity.ok(dto);
     }
+
+    @Operation(summary = "Eliminar producto", description = "Elimina un producto por su ID. Requiere rol de ADMIN.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Producto eliminado exitosamente"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido (requiere rol ADMIN)"),
+        @ApiResponse(responseCode = "404", description = "Producto no encontrado")
+    })
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")

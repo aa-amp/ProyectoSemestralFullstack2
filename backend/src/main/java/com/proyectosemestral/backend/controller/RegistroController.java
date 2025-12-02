@@ -10,8 +10,14 @@ import com.proyectosemestral.backend.repositorio.UsuariosRepositorio;
 import java.net.URI;
 import java.util.Map;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Registro de Usuarios", description = "Endpoints para el registro de nuevos usuarios en el sistema")
 public class RegistroController {
 
     private final UsuariosRepositorio usuariosRepositorio;
@@ -20,6 +26,13 @@ public class RegistroController {
     public RegistroController(UsuariosRepositorio usuariosRepositorio) {
         this.usuariosRepositorio = usuariosRepositorio;
     }
+
+    @Operation(summary = "Registrar nuevo usuario", description = "Crea una nueva cuenta de usuario. Asigna automáticamente el rol ADMIN si el correo coincide con el predefinido, de lo contrario asigna ROLE_USER.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Usuario creado exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Solicitud incorrecta: Faltan datos requeridos (correo o clave)"),
+        @ApiResponse(responseCode = "409", description = "Conflicto: El usuario ya existe (correo duplicado)")
+    })
 
     @PostMapping(path = {"/registrar", "/register"})
     public ResponseEntity<?> register(@RequestBody RegistroDTO dto) {

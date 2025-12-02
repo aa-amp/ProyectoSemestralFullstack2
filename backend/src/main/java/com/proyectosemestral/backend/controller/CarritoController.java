@@ -10,8 +10,15 @@ import com.proyectosemestral.backend.service.CarritoService;
 import com.proyectosemestral.backend.model.Carrito;
 import com.proyectosemestral.backend.model.Producto;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/carrito")
+@Tag(name = "Carrito de Compras", description = "Gestión de ítems, checkout y visualización del carrito")
 public class CarritoController {
 
     private final CarritoService carritoService;
@@ -20,6 +27,12 @@ public class CarritoController {
         this.carritoService = carritoService;
     }
 
+    @Operation(summary = "Agregar producto al carrito", description = "Añade un producto o incrementa su cantidad. Requiere 'usuarioEmail' y 'productoId'.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Ítem agregado o actualizado exitosamente"),
+        @ApiResponse(responseCode = "400", description = "Faltan datos requeridos (email o ID)")
+    })
+    
     @PostMapping("/agregar")
     public ResponseEntity<?> agregar(@RequestBody Map<String, Object> req) {
         String usuarioEmail = (String) req.get("usuarioEmail");
@@ -38,6 +51,12 @@ public class CarritoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("items", mapped));
     }
 
+    @Operation(summary = "Obtener carrito del usuario", description = "Devuelve la lista de productos en el carrito de un usuario específico.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Carrito obtenido exitosamente"),
+        @ApiResponse(responseCode = "400", description = "usuarioEmail es requerido")
+    })
+
     @GetMapping
     public ResponseEntity<?> obtener(@RequestParam String usuarioEmail) {
         if (usuarioEmail == null || usuarioEmail.isBlank()) {
@@ -48,6 +67,12 @@ public class CarritoController {
         return ResponseEntity.ok(Map.of("items", mapped));
     }
 
+    @Operation(summary = "Realizar Checkout", description = "Procesa la compra y vacía el carrito del usuario.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Checkout realizado exitosamente"),
+        @ApiResponse(responseCode = "400", description = "usuarioEmail requerido")
+    })
+
     @PostMapping("/checkout")
     public ResponseEntity<?> checkout(@RequestBody Map<String,String> body) {
         String usuarioEmail = body.get("usuarioEmail");
@@ -57,6 +82,12 @@ public class CarritoController {
         return ResponseEntity.ok(Map.of("items", mapped));
     }
 
+    @Operation(summary = "Eliminar ítem del carrito", description = "Elimina un registro específico del carrito por su ID.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Ítem eliminado correctamente"),
+        @ApiResponse(responseCode = "400", description = "usuarioEmail requerido")
+    })
+
     @DeleteMapping("/{carritoId}")
     public ResponseEntity<?> eliminarItem(@PathVariable Long carritoId, @RequestParam String usuarioEmail) {
         if (usuarioEmail == null) return ResponseEntity.badRequest().body(Map.of("error","usuarioEmail requerido"));
@@ -64,6 +95,11 @@ public class CarritoController {
         List<Map<String,Object>> mapped = items.stream().map(this::mapCarrito).collect(Collectors.toList());
         return ResponseEntity.ok(Map.of("items", mapped));
     }
+
+    @Operation(summary = "Decrementar cantidad de un ítem", description = "Reduce en 1 la cantidad de un producto en el carrito.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Cantidad decrementada exitosamente")
+    })
 
     @PostMapping("/decrementar")
     public ResponseEntity<?> decrementarItem(@RequestBody Map<String,String> body) {
