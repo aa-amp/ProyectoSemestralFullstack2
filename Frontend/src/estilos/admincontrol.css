@@ -1,7 +1,6 @@
-/* AdminControl styles - pega en styles.css o en tu archivo CSS importado */
 .admin-control-container {
   width: 100%;
-  max-width: 1100px; /* contenedor más grande */
+  max-width: 1100px; 
   margin: 0 auto;
   padding: 24px;
   border-radius: 8px;
@@ -170,7 +169,6 @@
   flex-direction: column;
   gap: 8px;
 }
-/* ID display en formulario y lista */
 .input-id {
   background: #f5f5f5;
   border: 1px solid #ddd;

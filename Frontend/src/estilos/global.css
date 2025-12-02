@@ -95,3 +95,52 @@ html, body {
   align-items: center;
   justify-content: center;
 }
+.google-logo {
+  width: 20px;
+  margin-right: 8px;
+}
+.producto-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.acciones-card {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-comprar {
+  padding: 8px 15px;
+  background-color: #007bff;
+  border: none;
+  color: white;
+  cursor: pointer;
+  margin: 5px;
+  border-radius: 5px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-comprar:hover {
+  background-color: #0056b3;
+}
+/* Imagen de producto en carrito y listado */
+.producto-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain; /* mantiene proporción sin recortar */
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Contenedor de botones en la card del carrito */
+.acciones-card {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}

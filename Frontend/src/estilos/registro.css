@@ -2,10 +2,10 @@
   max-width: 500px;
   margin: 80px auto;
   padding: 40px 30px;
-  background: #fff; /* aquí ya no debería aparecer en rojo */
+  background: #fff;
   border: 2px solid #ddd;
   border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
   text-align: center;
 }
 
@@ -40,6 +40,15 @@
   border-color: #333;
 }
 
+/* Estados de validación */
+.valido {
+  border-color: green !important;
+}
+
+.invalido {
+  border-color: red !important;
+}
+
 .registro-container button {
   background-color: #333;
   color: #fff;
@@ -69,6 +78,13 @@
   color: red;
   margin: 0;
 }
+
+.error-pequeno {
+  font-size: 0.85rem;
+  color: red;
+  margin-top: -10px;
+}
+
 .mensaje-exito {
   background-color: #d4edda;
   color: #155724;
