@@ -2,34 +2,31 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../estilos/styles.css";
 import { getUserEmail, getRole, clearSession } from "../utils/authStorage";
+import useClima from "../componentes/Clima";
 
 export default function Header() {
   const [email, setEmail] = useState(getUserEmail());
   const [role, setRole] = useState(getRole());
+  const { clima } = useClima(-33.45, -70.66);
   const navigate = useNavigate();
 
   useEffect(() => {
-    function syncSession() {
+    const syncSession = () => {
       setEmail(getUserEmail());
       setRole(getRole());
-    }
+    };
     window.addEventListener("storage", syncSession);
     return () => window.removeEventListener("storage", syncSession);
   }, []);
 
-  function formatDisplayName(val) {
-    if (!val) return "Invitado";
-    return val.split("@")[0];
-  }
+  const roleClass = !role ? "anon" : role.toLowerCase().includes("admin") ? "admin" : "user";
 
-  const roleClass = role ? (role.toLowerCase().includes("admin") ? "admin" : "user") : "anon";
-
-  function handleLogout() {
-    clearSession(); 
+  const handleLogout = () => {
+    clearSession();
     setEmail(null);
     setRole(null);
     navigate("/login");
-  }
+  };
 
   return (
     <>
@@ -41,6 +38,19 @@ export default function Header() {
         <h1 className="site-title">
           <Link to="/" className="site-title-link">Bazar del barrio</Link>
         </h1>
+
+        {clima && (
+          <div className="clima">
+            <p className="clima-titulo">Clima en Santiago</p>
+            <div className="clima-info">
+              <img src="/imagenes/sol.png" alt="Clima sol" className="clima-icon" />
+              <div>
+                <span>{clima.temp}°C</span>
+                <span>Viento {clima.wind} km/h</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Link to="/carrito" className="carrito" aria-label="Carrito">
           <img src="/imagenes/logocarrito.png" alt="Carrito de compras" className="carrito-logo" />
@@ -61,7 +71,7 @@ export default function Header() {
       <div className="ingreso">
         <div className="user-badge">
           <span className={`role-icon ${roleClass}`} aria-hidden="true"></span>
-          <span className="user-name">{formatDisplayName(email)}</span>
+          <span className="user-name">{email ? email.split("@")[0] : "Invitado"}</span>
         </div>
 
         {email ? (

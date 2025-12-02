@@ -5,6 +5,7 @@ import "../estilos/styles.css";
 
 export default function RegistroCo({ form, onChange, onSubmit, loading, errores, mensajeExito }) {
   const correoValido = validarCorreo(form.correo || "");
+
   return (
     <div className="page-wrapper">
       <div className="registro-container">
@@ -18,10 +19,12 @@ export default function RegistroCo({ form, onChange, onSubmit, loading, errores,
             placeholder="Correo"
             value={form.correo}
             onChange={onChange}
-            style={{ borderColor: form.correo && form.correo.length > 1 ? (correoValido ? "green" : "red") : "" }}
+            className={form.correo && form.correo.length > 1 ? (correoValido ? "valido" : "invalido") : ""}
           />
           {!correoValido && form.correo && form.correo.length > 0 && (
-            <p className="error-pequeno">El correo debe terminar en @duocuc.cl, @profesor.duoc.cl o @gmail.com</p>
+            <p className="error-pequeno">
+              El correo debe terminar en @duocuc.cl, @profesor.duoc.cl o @gmail.com
+            </p>
           )}
           <input name="clave" type="password" placeholder="Contraseña" value={form.clave} onChange={onChange} />
           <input
@@ -30,23 +33,27 @@ export default function RegistroCo({ form, onChange, onSubmit, loading, errores,
             placeholder="RUT"
             value={form.rut}
             onChange={onChange}
-            style={{ borderColor: form.rut && form.rut.length > 1 ? (validarRut(form.rut) ? "green" : "red") : "" }}
+            className={form.rut && form.rut.length > 1 ? (validarRut(form.rut) ? "valido" : "invalido") : ""}
           />
-          <button type="submit" disabled={loading}>{loading ? "Registrando..." : "Registrarse"}</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Registrando..." : "Registrarse"}
+          </button>
         </form>
 
         {errores && errores.length > 0 && (
           <div className="error-general">
-            {errores.map((err, i) => (<p key={i}>{err}</p>))}
+            {errores.map((err, i) => (
+              <p key={i}>{err}</p>
+            ))}
           </div>
         )}
 
-        {mensajeExito && (
-          <div className="mensaje-exito">{mensajeExito}</div>
-        )}
+        {mensajeExito && <div className="mensaje-exito">{mensajeExito}</div>}
 
         <p>
-          <Link to="/login" className="texto-link">Ingresar a mi cuenta</Link>
+          <Link to="/login" className="texto-link">
+            Ingresar a mi cuenta
+          </Link>
         </p>
       </div>
     </div>

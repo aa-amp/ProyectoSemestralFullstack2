@@ -94,7 +94,7 @@ export default function Login() {
           <img
             src="https://developers.google.com/identity/images/g-logo.png"
             alt="Google logo"
-            style={{ width: 20, marginRight: 8 }}
+            classname="google-logo"
           />
           Ingresar con Google
         </button>

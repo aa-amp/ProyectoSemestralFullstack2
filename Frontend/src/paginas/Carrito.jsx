@@ -72,14 +72,14 @@ export default function Carrito() {
                     src={item.img ? encodeURI(item.img) : "/imagenes/placeholder.png"}
                     alt={item.nombre ?? "Producto"}
                     onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/imagenes/placeholder.png"; }}
-                    style={{ width: 120, height: 120, objectFit: "cover", display: "block", flexShrink: 0 }}
+                    className="producto-img"
                   />
                   <div className="producto-card-content">
                     <h3>{item.nombre}</h3>
                     <p className="descripcion">{item.descripcion && item.descripcion.trim() ? item.descripcion : "Sin descripción disponible"}</p>
                     <p className="precio">{formatPrice(item.precio)}</p>
                     <p>Cantidad: {item.cantidad}</p>
-                    <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+                    <div className="acciones-card">
                       <button className="btn-cantidad" onClick={() => eliminarProducto(item.productoCarritoId ?? item.id)}>-</button>
                       <button className="btn-cantidad" onClick={() => agregarProducto({
                         id: item.id ?? item.productoId,
@@ -89,17 +89,17 @@ export default function Carrito() {
                         precio: item.precio,
                         img: item.img
                       })}>+</button>
-                      <button className="btn-eliminar"  onClick={async () => {const id = item.productoCarritoId ?? item.id; console.log("Click Eliminar, id:", id);
-    try {
-      await eliminarTodoProducto(id);
-      console.log("Eliminado OK");
-    } catch (err) {
-      console.error("Eliminar error:", err);
-    }
-  }}
->
-  Eliminar
-</button>
+                      <button className="btn-eliminar" onClick={async () => {
+                        const id = item.productoCarritoId ?? item.id;
+                        try {
+                          await eliminarTodoProducto(id);
+                          console.log("Eliminado OK");
+                        } catch (err) {
+                          console.error("Eliminar error:", err);
+                        }
+                      }}>
+                        Eliminar
+                      </button>
                     </div>
                   </div>
                 </li>
