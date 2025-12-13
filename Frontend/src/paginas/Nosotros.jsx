@@ -1,12 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../estilos/styles.css";
-
+import ChartSection from "../componentes/ChartSection"; // importa el gráfico
 
 export default function Nosotros() {
   return (
     <div className="page-wrapper">
-
       <main>
         <div className="banda-negra">
           <h1>Información sobre nosotros</h1>
@@ -23,6 +22,9 @@ export default function Nosotros() {
         <p className="p-grande">
           Nuestro compromiso es seguir creciendo junto a nuestra comunidad, ofreciendo variedad, buen trato y esa sensación de que Bazar del Barrio es más que un negocio: es parte del barrio.
         </p>
+
+        {/* Aquí insertamos el gráfico */}
+        <ChartSection />
 
         <Link to="/" className="boton-reging">Volver a Inicio</Link>
       </main>

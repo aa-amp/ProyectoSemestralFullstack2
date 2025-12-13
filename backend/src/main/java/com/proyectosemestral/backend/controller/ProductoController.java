@@ -3,15 +3,14 @@ package com.proyectosemestral.backend.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-
 import java.net.URI;
 import java.util.List;
-
 import com.proyectosemestral.backend.service.ProductoService;
 import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
+import com.proyectosemestral.backend.dto.ProductoVentasDTO;
 import com.proyectosemestral.backend.model.Producto;
-
+import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -33,7 +32,6 @@ public class ProductoController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente")
     })
-
     @GetMapping
     public List<ProductoDTO> listar() {
         return productoService.listarProductos();
@@ -44,7 +42,6 @@ public class ProductoController {
         @ApiResponse(responseCode = "200", description = "Producto encontrado"),
         @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
-
     @GetMapping("/{id}")
     public ResponseEntity<ProductoDTO> obtenerPorId(@PathVariable Long id) {
         ProductoDTO dto = productoService.obtenerPorId(id);
@@ -59,7 +56,6 @@ public class ProductoController {
         @ApiResponse(responseCode = "403", description = "Prohibido (requiere rol ADMIN)")
     })
     @SecurityRequirement(name = "BearerAuth")
-
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> crear(@RequestBody CrearProductoRequest req) {
@@ -76,7 +72,6 @@ public class ProductoController {
         @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
     @SecurityRequirement(name = "BearerAuth")
-
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> actualizar(@PathVariable Long id, @RequestBody CrearProductoRequest req) {
@@ -93,12 +88,20 @@ public class ProductoController {
         @ApiResponse(responseCode = "403", description = "Prohibido (requiere rol ADMIN)"),
         @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     })
-
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         boolean ok = productoService.eliminarProducto(id);
         if (!ok) return ResponseEntity.notFound().build();
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Productos más vendidos", description = "Devuelve los productos más vendidos con su cantidad total.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Productos obtenidos exitosamente")
+    })
+    @GetMapping("/productos-mas-vendidos")
+    public ResponseEntity<List<ProductoVentasDTO>> productosMasVendidos() {
+        return ResponseEntity.ok(productoService.obtenerProductosMasVendidos());
     }
 }
