@@ -9,8 +9,6 @@ import com.proyectosemestral.backend.model.Categoria;
 import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
 import com.proyectosemestral.backend.dto.ProductoVentasDTO;
-import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 

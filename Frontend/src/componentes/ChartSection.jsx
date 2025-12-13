@@ -18,15 +18,31 @@ function ChartSection() {
       .catch(err => console.error("Error al obtener productos más vendidos:", err));
   }, []);
 
+  const coloresBarras = [
+    "rgba(255, 99, 132, 0.6)",
+    "rgba(54, 162, 235, 0.6)",
+    "rgba(255, 206, 86, 0.6)",
+    "rgba(75, 192, 192, 0.6)",
+    "rgba(153, 102, 255, 0.6)",
+    "rgba(255, 159, 64, 0.6)",
+    "rgba(199, 199, 199, 0.6)",
+    "rgba(255, 99, 71, 0.6)",
+    "rgba(60, 179, 113, 0.6)",
+    "rgba(106, 90, 205, 0.6)",
+    "rgba(255, 215, 0, 0.6)",
+    "rgba(0, 191, 255, 0.6)",
+    "rgba(220, 20, 60, 0.6)"
+  ];
+
   const data = {
     labels: ventas.labels,
     datasets: [
       {
         label: "Cantidad vendida",
         data: ventas.values,
-        backgroundColor: "rgba(75,192,192,0.5)",
-        borderColor: "rgba(75,192,192,1)",
-        borderWidth: 1,
+        backgroundColor: ventas.labels.map((_, i) => coloresBarras[i % coloresBarras.length]),
+        borderColor: ventas.labels.map((_, i) => coloresBarras[i % coloresBarras.length].replace("0.6", "1")),
+        borderWidth: 1
       },
     ],
   };
@@ -34,7 +50,18 @@ function ChartSection() {
   const options = {
     responsive: true,
     plugins: {
-      legend: { position: "top" },
+      legend: {
+        labels: {
+          generateLabels: chart => {
+            const labels = ChartJS.defaults.plugins.legend.labels.generateLabels(chart);
+            labels.forEach(label => {
+              label.fillStyle = "rgba(255, 0, 0, 0.8)";
+            });
+            return labels;
+          }
+        },
+        position: "top"
+      },
       title: { display: true, text: "Productos más vendidos" },
     },
   };
