@@ -23,7 +23,6 @@ export default function Nosotros() {
           Nuestro compromiso es seguir creciendo junto a nuestra comunidad, ofreciendo variedad, buen trato y esa sensación de que Bazar del Barrio es más que un negocio: es parte del barrio.
         </p>
 
-        {/* Aquí insertamos el gráfico */}
         <ChartSection />
 
         <Link to="/" className="boton-reging">Volver a Inicio</Link>

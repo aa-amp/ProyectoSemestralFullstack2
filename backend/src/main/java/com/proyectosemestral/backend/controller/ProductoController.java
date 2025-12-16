@@ -10,7 +10,6 @@ import com.proyectosemestral.backend.dto.CrearProductoRequest;
 import com.proyectosemestral.backend.dto.ProductoDTO;
 import com.proyectosemestral.backend.dto.ProductoVentasDTO;
 import com.proyectosemestral.backend.model.Producto;
-import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
